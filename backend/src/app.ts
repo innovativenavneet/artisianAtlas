@@ -7,6 +7,7 @@ import swaggerUi from "swagger-ui-express";
 import { errorHandler, notFoundHandler } from "./common/middleware/error-handler.ts";
 import { apiRateLimiter } from "./common/middleware/rate-limit.ts";
 import { requestIdMiddleware } from "./common/middleware/request-id.ts";
+import { connectDatabase } from "./config/database.ts";
 import { env } from "./config/env.ts";
 import { logger } from "./config/logger.ts";
 import { getUploadRootDir } from "./config/storage.ts";
@@ -85,8 +86,23 @@ const readyHandler = (_request: express.Request, response: express.Response) => 
 };
 
 app.get("/health", healthHandler);
-app.get("/ready", readyHandler);
 app.get("/api/v1/health", healthHandler);
+
+if (process.env.VERCEL) {
+  app.use(async (req, _res, next) => {
+    if (req.path === "/openapi.json" || req.path.startsWith("/docs")) {
+      return next();
+    }
+    try {
+      await connectDatabase();
+      return next();
+    } catch (err) {
+      return next(err);
+    }
+  });
+}
+
+app.get("/ready", readyHandler);
 app.get("/api/v1/ready", readyHandler);
 
 app.get("/openapi.json", (_req, res) => {
@@ -117,3 +133,5 @@ app.use("/api/v1", v1);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
+
+export default app;
