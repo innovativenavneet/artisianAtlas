@@ -1,5 +1,11 @@
 import { z } from "zod";
+import { paginationQuerySchema } from "../../common/pagination/pagination.ts";
 import { objectIdSchema } from "../../common/utils/object-id.ts";
+
+export const listQuotesQuerySchema = paginationQuerySchema.extend({
+  sourcingRequestId: objectIdSchema.optional(),
+  status: z.string().trim().optional(),
+});
 
 export const quoteLineItemInputSchema = z.object({
   productId: objectIdSchema.optional(),

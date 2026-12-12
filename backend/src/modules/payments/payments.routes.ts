@@ -3,9 +3,10 @@ import { Router } from "express";
 import { UserRole } from "../../common/constants/enums.ts";
 import { authenticate, requireRole } from "../../common/middleware/auth.ts";
 import { validate } from "../../common/middleware/validate.ts";
-import { idParamSchema } from "../../common/utils/object-id.ts";
+import { paginationQuerySchema } from "../../common/pagination/pagination.ts";
+import { idParamSchema, objectIdSchema } from "../../common/utils/object-id.ts";
 import { sendSuccess } from "../../common/utils/response.ts";
-import { createOrderInvoice, getInvoiceById } from "../invoices/invoices.service.ts";
+import { createOrderInvoice, getInvoiceById, listInvoices } from "../invoices/invoices.service.ts";
 import {
   createOrderInvoiceSchema,
   depositCheckoutSchema,
@@ -14,6 +15,10 @@ import {
   createDepositCheckoutSession,
   listOrderPayments,
 } from "./payments.service.ts";
+
+const listInvoicesQuerySchema = paginationQuerySchema.extend({
+  orderId: objectIdSchema.optional(),
+});
 
 export const orderPaymentsRouter = Router();
 export const invoicesRouter = Router();
@@ -56,6 +61,17 @@ orderPaymentsRouter.get(
     const { id } = req.validatedParams as { id: string };
     const payments = await listOrderPayments(req.user!, id);
     sendSuccess(res, payments);
+  },
+);
+
+invoicesRouter.get(
+  "/",
+  requireRole(UserRole.BUYER, UserRole.ADMIN),
+  validate({ query: listInvoicesQuerySchema }),
+  async (req: Request, res: Response) => {
+    const query = req.validatedQuery as { page: number; limit: number; orderId?: string };
+    const result = await listInvoices(req.user!, query);
+    sendSuccess(res, result.items, { ...result.meta });
   },
 );
 

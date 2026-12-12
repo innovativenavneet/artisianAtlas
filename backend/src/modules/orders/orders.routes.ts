@@ -18,6 +18,7 @@ import {
   addMilestoneMedia,
   addOrderMilestone,
   addOrderShipment,
+  confirmOrderDelivery,
   getOrderDetail,
   getOrderTimeline,
   listOrders,
@@ -111,6 +112,17 @@ ordersRouter.get(
     const { id } = req.validatedParams as { id: string };
     const timeline = await getOrderTimeline(req.user!, id);
     sendSuccess(res, timeline);
+  },
+);
+
+ordersRouter.post(
+  "/:id/confirm-delivery",
+  requireRole(UserRole.BUYER),
+  validate({ params: idParamSchema }),
+  async (req: Request, res: Response) => {
+    const { id } = req.validatedParams as { id: string };
+    const order = await confirmOrderDelivery(req.user!, id, String(req.id));
+    sendSuccess(res, order);
   },
 );
 

@@ -58,7 +58,10 @@ export const openApiSpec = {
       patch: { summary: "Update buyer company", security: [{ bearerAuth: [] }], responses: { "200": { description: "Updated" } } },
     },
     "/artisans": {
-      get: { summary: "List artisans", security: [{ bearerAuth: [] }], responses: { "200": { description: "Artisans" } } },
+      get: { summary: "List artisans", responses: { "200": { description: "Artisans" } } },
+    },
+    "/artisans/{id}": {
+      get: { summary: "Get artisan profile with products & reviews", responses: { "200": { description: "Artisan profile" } } },
     },
     "/artisans/profile": {
       post: { summary: "Create or update artisan profile", security: [{ bearerAuth: [] }], responses: { "200": { description: "Saved" } } },
@@ -87,6 +90,9 @@ export const openApiSpec = {
     },
     "/sourcing-requests/{id}/quotes": {
       post: { summary: "Create draft quote (Admin)", security: [{ bearerAuth: [] }], responses: { "201": { description: "Quote created" } } },
+    },
+    "/quotes": {
+      get: { summary: "List role-scoped quotes", security: [{ bearerAuth: [] }], responses: { "200": { description: "Quotes" } } },
     },
     "/quotes/{id}": {
       get: { summary: "Get quote detail", security: [{ bearerAuth: [] }], responses: { "200": { description: "Quote" } } },
@@ -136,6 +142,9 @@ export const openApiSpec = {
     "/orders/{id}/payments": {
       get: { summary: "List order payments", security: [{ bearerAuth: [] }], responses: { "200": { description: "Payments" } } },
     },
+    "/invoices": {
+      get: { summary: "List role-scoped invoices", security: [{ bearerAuth: [] }], responses: { "200": { description: "Invoices" } } },
+    },
     "/invoices/{id}": {
       get: { summary: "Get invoice detail", security: [{ bearerAuth: [] }], responses: { "200": { description: "Invoice" } } },
     },
@@ -177,6 +186,13 @@ export const openApiSpec = {
     },
     "/notifications/{id}/read": {
       patch: { summary: "Mark notification read", security: [{ bearerAuth: [] }], responses: { "200": { description: "Read" } } },
+    },
+    "/reviews": {
+      get: { summary: "List reviews", responses: { "200": { description: "Reviews" } } },
+      post: { summary: "Submit order review (Buyer)", security: [{ bearerAuth: [] }], responses: { "201": { description: "Created" } } },
+    },
+    "/assistant/chat": {
+      post: { summary: "AI Sourcing Assistant chat", responses: { "200": { description: "Reply & matches" } } },
     },
     "/webhooks/stripe": {
       post: { summary: "Stripe webhook receiver (raw body + signature verified)", responses: { "200": { description: "Processed" } } },

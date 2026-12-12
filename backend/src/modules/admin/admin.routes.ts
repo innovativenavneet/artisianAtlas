@@ -12,7 +12,15 @@ import {
 import { idParamSchema } from "../../common/utils/object-id.ts";
 import { sendSuccess } from "../../common/utils/response.ts";
 import { getStripeClient, isStripeTestMode } from "../../config/stripe.ts";
-import { AuditLogModel } from "../../models/index.ts";
+import {
+  ArtisanProfileModel,
+  AuditLogModel,
+  CompanyModel,
+  OrderModel,
+  QuoteModel,
+  SourcingRequestModel,
+} from "../../models/index.ts";
+import { OrderStatus, VerificationStatus } from "../../common/constants/enums.ts";
 import { recordAuditLog } from "../audit/audit.service.ts";
 import { grantCreditSchema } from "../credits/credits.schemas.ts";
 import { grantCreditToCompany } from "../credits/credits.service.ts";
@@ -49,6 +57,72 @@ async function waitForClockReady(clockId: string) {
 export const adminRouter = Router();
 
 adminRouter.use(authenticate, requireRole(UserRole.ADMIN));
+
+adminRouter.get("/overview", async (_req: Request, res: Response) => {
+  const [
+    totalBuyers,
+    verifiedArtisans,
+    totalArtisans,
+    openRequests,
+    pendingQuotes,
+    acceptedQuotes,
+    orders,
+    recentOrders,
+  ] = await Promise.all([
+    CompanyModel.countDocuments(),
+    ArtisanProfileModel.countDocuments({ verificationStatus: VerificationStatus.VERIFIED }),
+    ArtisanProfileModel.countDocuments(),
+    SourcingRequestModel.countDocuments({ status: { $in: ["OPEN", "ASSIGNED"] } }),
+    QuoteModel.countDocuments({ status: "PENDING" }),
+    QuoteModel.countDocuments({ status: "ACCEPTED" }),
+    OrderModel.find().select("totalMinor amountPaidMinor status currency").lean(),
+    OrderModel.find()
+      .populate("buyerCompanyId", "name country")
+      .populate("artisanProfileId", "businessName location")
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean(),
+  ]);
+
+  const gmvMinor = orders.reduce((acc, o) => acc + (o.totalMinor ?? 0), 0);
+  const collectedMinor = orders.reduce((acc, o) => acc + (o.amountPaidMinor ?? 0), 0);
+  const disputedOrders = orders.filter((o) => o.status === OrderStatus.DISPUTED).length;
+  const totalQuotes = pendingQuotes + acceptedQuotes;
+  const quoteConversionPct = totalQuotes > 0 ? Math.round((acceptedQuotes / totalQuotes) * 100) : 0;
+
+  sendSuccess(res, {
+    gmvMinor,
+    collectedMinor,
+    totalBuyers,
+    verifiedArtisans,
+    totalArtisans,
+    openRequests,
+    totalOrders: orders.length,
+    disputedOrders,
+    quoteConversionPct,
+    recentOrders,
+  });
+});
+
+adminRouter.get(
+  "/companies",
+  validate({ query: paginationQuerySchema }),
+  async (req: Request, res: Response) => {
+    const { page, limit } = (req.validatedQuery ?? { page: 1, limit: 20 }) as {
+      page: number;
+      limit: number;
+    };
+    const [items, total] = await Promise.all([
+      CompanyModel.find()
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      CompanyModel.countDocuments(),
+    ]);
+    sendSuccess(res, items, { ...buildPaginationMeta(page, limit, total) });
+  },
+);
 
 adminRouter.post(
   "/companies/:id/credits",

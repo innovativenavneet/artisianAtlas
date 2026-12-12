@@ -35,6 +35,7 @@ export async function listProducts(query: {
 
   const [items, total] = await Promise.all([
     ProductModel.find(filter)
+      .populate("artisanProfileId", "businessName location verificationStatus leadTimeDays")
       .sort({ createdAt: -1 })
       .skip((query.page - 1) * query.limit)
       .limit(query.limit)
@@ -42,16 +43,52 @@ export async function listProducts(query: {
     ProductModel.countDocuments(filter),
   ]);
 
+  const formattedItems = items.map((item) => {
+    const populated = item.artisanProfileId as unknown as
+      | {
+          _id: mongoose.Types.ObjectId;
+          businessName?: string;
+          location?: string;
+          verificationStatus?: string;
+          leadTimeDays?: number;
+        }
+      | mongoose.Types.ObjectId;
+    if (populated && typeof populated === "object" && "businessName" in populated) {
+      return {
+        ...item,
+        artisanProfileId: populated._id,
+        artisan: populated,
+      };
+    }
+    return item;
+  });
+
   return {
-    items,
+    items: formattedItems,
     meta: buildPaginationMeta(query.page, query.limit, total),
   };
 }
 
 export async function getProductById(productId: string) {
-  const product = await ProductModel.findById(productId).lean();
+  const product = await ProductModel.findById(productId)
+    .populate("artisanProfileId", "businessName location verificationStatus leadTimeDays craftSpecialties description")
+    .lean();
   if (!product) {
     throw AppError.notFound("Product");
+  }
+  const populated = product.artisanProfileId as unknown as
+    | {
+        _id: mongoose.Types.ObjectId;
+        businessName?: string;
+        location?: string;
+      }
+    | mongoose.Types.ObjectId;
+  if (populated && typeof populated === "object" && "businessName" in populated) {
+    return {
+      ...product,
+      artisanProfileId: populated._id,
+      artisan: populated,
+    };
   }
   return product;
 }

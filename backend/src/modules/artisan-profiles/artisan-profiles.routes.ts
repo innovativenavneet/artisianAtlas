@@ -3,14 +3,21 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import { z } from "zod";
 import { UserRole } from "../../common/constants/enums.ts";
+import { AppError } from "../../common/errors/app-error.ts";
 import { authenticate, requireRole } from "../../common/middleware/auth.ts";
 import { validate } from "../../common/middleware/validate.ts";
 import {
   buildPaginationMeta,
   paginationQuerySchema,
 } from "../../common/pagination/pagination.ts";
+import { idParamSchema } from "../../common/utils/object-id.ts";
 import { sendSuccess } from "../../common/utils/response.ts";
-import { ArtisanProfileModel } from "../../models/index.ts";
+import { ArtisanProfileModel, ProductModel, ReviewModel } from "../../models/index.ts";
+
+const listArtisansQuerySchema = paginationQuerySchema.extend({
+  specialty: z.string().trim().optional(),
+  search: z.string().trim().optional(),
+});
 
 const upsertArtisanSchema = z.object({
   businessName: z.string().min(2).max(160).trim(),
@@ -24,23 +31,77 @@ export const artisansRouter = Router();
 
 artisansRouter.get(
   "/",
-  authenticate,
-  requireRole(UserRole.BUYER, UserRole.ADMIN),
-  validate({ query: paginationQuerySchema }),
+  validate({ query: listArtisansQuerySchema }),
   async (req: Request, res: Response) => {
-    const { page, limit } = (req.validatedQuery ?? { page: 1, limit: 20 }) as {
+    const { page, limit, specialty, search } = (req.validatedQuery ?? {
+      page: 1,
+      limit: 20,
+    }) as {
       page: number;
       limit: number;
+      specialty?: string;
+      search?: string;
     };
+
+    const filter: Record<string, unknown> = {};
+    if (specialty) {
+      filter.craftSpecialties = { $regex: specialty, $options: "i" };
+    }
+    if (search) {
+      filter.$or = [
+        { businessName: { $regex: search, $options: "i" } },
+        { location: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
+        { craftSpecialties: { $regex: search, $options: "i" } },
+      ];
+    }
+
     const [items, total] = await Promise.all([
-      ArtisanProfileModel.find()
+      ArtisanProfileModel.find(filter)
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
         .lean(),
-      ArtisanProfileModel.countDocuments(),
+      ArtisanProfileModel.countDocuments(filter),
     ]);
     sendSuccess(res, items, { ...buildPaginationMeta(page, limit, total) });
+  },
+);
+
+artisansRouter.get(
+  "/me",
+  authenticate,
+  requireRole(UserRole.ARTISAN),
+  async (req: Request, res: Response) => {
+    const profile = await ArtisanProfileModel.findOne({
+      userId: new mongoose.Types.ObjectId(req.user!.userId),
+    }).lean();
+    if (!profile) {
+      throw AppError.notFound("ArtisanProfile");
+    }
+    sendSuccess(res, profile);
+  },
+);
+
+artisansRouter.get(
+  "/:id",
+  validate({ params: idParamSchema }),
+  async (req: Request, res: Response) => {
+    const { id } = req.validatedParams as { id: string };
+    const profile = await ArtisanProfileModel.findById(id).lean();
+    if (!profile) {
+      throw AppError.notFound("ArtisanProfile");
+    }
+    const [products, reviews] = await Promise.all([
+      ProductModel.find({ artisanProfileId: profile._id, active: true })
+        .sort({ createdAt: -1 })
+        .lean(),
+      ReviewModel.find({ artisanProfileId: profile._id })
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .lean(),
+    ]);
+    sendSuccess(res, { ...profile, products, reviews });
   },
 );
 

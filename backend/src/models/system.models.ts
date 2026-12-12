@@ -62,3 +62,29 @@ export type NotificationDoc = InferSchemaType<typeof notificationSchema> & {
   _id: mongoose.Types.ObjectId;
 };
 export const NotificationModel = mongoose.model("Notification", notificationSchema);
+
+const reviewSchema = new Schema(
+  {
+    orderId: { type: Schema.Types.ObjectId, ref: "Order", required: true, index: true },
+    buyerCompanyId: { type: Schema.Types.ObjectId, ref: "Company", required: true, index: true },
+    reviewerUserId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    artisanProfileId: {
+      type: Schema.Types.ObjectId,
+      ref: "ArtisanProfile",
+      default: null,
+      index: true,
+    },
+    rating: { type: Number, required: true, min: 1, max: 5 },
+    title: { type: String, required: true, trim: true },
+    comment: { type: String, required: true, trim: true },
+    photos: { type: [String], default: [] },
+  },
+  { timestamps: true },
+);
+
+reviewSchema.index({ orderId: 1, buyerCompanyId: 1 }, { unique: true });
+
+export type ReviewDoc = InferSchemaType<typeof reviewSchema> & {
+  _id: mongoose.Types.ObjectId;
+};
+export const ReviewModel = mongoose.model("Review", reviewSchema);

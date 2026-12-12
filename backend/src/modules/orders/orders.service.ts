@@ -516,3 +516,49 @@ export async function getOrderTimeline(actor: AuthenticatedUser, orderId: string
     events,
   };
 }
+
+export async function confirmOrderDelivery(
+  actor: AuthenticatedUser,
+  orderId: string,
+  requestId?: string,
+) {
+  if (actor.role !== UserRole.BUYER) {
+    throw AppError.forbidden("Only the buyer company can confirm delivery");
+  }
+  const order = await assertOrderAccess(actor, orderId);
+  if (order.status === OrderStatus.DELIVERED) {
+    return order.toObject();
+  }
+  if (order.status !== OrderStatus.SHIPPED && order.status !== OrderStatus.READY_TO_SHIP) {
+    throw AppError.unprocessable(
+      `Cannot confirm delivery when order is in ${order.status} status`,
+    );
+  }
+
+  const prev = order.status;
+  order.status = OrderStatus.DELIVERED;
+  order.statusHistory.push({
+    fromStatus: prev,
+    toStatus: OrderStatus.DELIVERED,
+    actorUserId: new mongoose.Types.ObjectId(actor.userId),
+    reason: "Delivery confirmed by buyer",
+    changedAt: new Date(),
+  });
+  await order.save();
+
+  await ShipmentModel.updateMany(
+    { orderId: order._id, status: { $ne: ShipmentStatus.DELIVERED } },
+    { $set: { status: ShipmentStatus.DELIVERED, deliveredAt: new Date() } },
+  );
+
+  await recordAuditLog({
+    actorUserId: actor.userId,
+    actorRole: actor.role,
+    action: "ORDER_DELIVERY_CONFIRMED",
+    entityType: "Order",
+    entityId: order._id.toString(),
+    requestId,
+  });
+
+  return order.toObject();
+}

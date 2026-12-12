@@ -7,6 +7,7 @@ import {
   UserRole,
 } from "../../common/constants/enums.ts";
 import { AppError } from "../../common/errors/app-error.ts";
+import { buildPaginationMeta } from "../../common/pagination/pagination.ts";
 import { calculateDepositMinor, normalizeCurrency } from "../../common/utils/currency.ts";
 import { env } from "../../config/env.ts";
 import {
@@ -111,8 +112,53 @@ export async function createQuoteForRequest(
   return quote.toObject();
 }
 
+export async function listQuotes(
+  actor: AuthenticatedUser,
+  query: { page: number; limit: number; sourcingRequestId?: string; status?: string },
+) {
+  const filter: Record<string, unknown> = {};
+  if (query.sourcingRequestId) {
+    filter.sourcingRequestId = new mongoose.Types.ObjectId(query.sourcingRequestId);
+  }
+  if (query.status) {
+    filter.status = query.status;
+  }
+
+  if (actor.role === UserRole.BUYER) {
+    const company = await CompanyModel.findOne({
+      ownerUserId: new mongoose.Types.ObjectId(actor.userId),
+    }).lean();
+    if (!company) {
+      return { items: [], meta: buildPaginationMeta(query.page, query.limit, 0) };
+    }
+    filter.buyerCompanyId = company._id;
+    if (!query.status) {
+      filter.status = { $ne: QuoteStatus.DRAFT };
+    }
+  } else if (actor.role !== UserRole.ADMIN) {
+    throw AppError.forbidden();
+  }
+
+  const [items, total] = await Promise.all([
+    QuoteModel.find(filter)
+      .populate("assignedArtisanId", "businessName location")
+      .sort({ createdAt: -1 })
+      .skip((query.page - 1) * query.limit)
+      .limit(query.limit)
+      .lean(),
+    QuoteModel.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    meta: buildPaginationMeta(query.page, query.limit, total),
+  };
+}
+
 export async function getQuoteById(actor: AuthenticatedUser, quoteId: string) {
-  const quote = await QuoteModel.findById(quoteId).lean();
+  const quote = await QuoteModel.findById(quoteId)
+    .populate("assignedArtisanId", "businessName location")
+    .lean();
   if (!quote) {
     throw AppError.notFound("Quote");
   }

@@ -264,4 +264,100 @@ describe("HTTP API validation, authorization, and Stripe webhook security", () =
     expect(res.body.data.idempotencyKey).toBe("idem_key_unique_1234");
     usageSpy.mockRestore();
   });
+
+  it("allows public GET /api/v1/artisans and protects buyer/admin list routes", async () => {
+    const artisanFindSpy = vi.spyOn(models.ArtisanProfileModel, "find").mockReturnValue({
+      sort: vi.fn().mockReturnValue({
+        skip: vi.fn().mockReturnValue({
+          limit: vi.fn().mockReturnValue({
+            lean: vi.fn().mockResolvedValue([{ businessName: "Aarav Woodworks" }]),
+          }),
+        }),
+      }),
+    } as never);
+    const artisanCountSpy = vi
+      .spyOn(models.ArtisanProfileModel, "countDocuments")
+      .mockResolvedValueOnce(1 as never);
+
+    const pubRes = await request(app).get("/api/v1/artisans");
+    expect(pubRes.status).toBe(200);
+    expect(pubRes.body.data[0].businessName).toBe("Aarav Woodworks");
+
+    const quotesUnauth = await request(app).get("/api/v1/quotes");
+    expect(quotesUnauth.status).toBe(401);
+
+    const quotesArtisan = await request(app)
+      .get("/api/v1/quotes")
+      .set("Authorization", `Bearer ${artisanToken}`);
+    expect(quotesArtisan.status).toBe(403);
+
+    const invoicesArtisan = await request(app)
+      .get("/api/v1/invoices")
+      .set("Authorization", `Bearer ${artisanToken}`);
+    expect(invoicesArtisan.status).toBe(403);
+
+    const reviewArtisan = await request(app)
+      .post("/api/v1/reviews")
+      .set("Authorization", `Bearer ${artisanToken}`)
+      .send({
+        orderId: new mongoose.Types.ObjectId().toString(),
+        rating: 5,
+        title: "Great",
+        comment: "Awesome workshop delivery",
+      });
+    expect(reviewArtisan.status).toBe(403);
+
+    artisanFindSpy.mockRestore();
+    artisanCountSpy.mockRestore();
+  });
+
+  it("validates assistant chat input and returns catalog-grounded matches", async () => {
+    const invalidRes = await request(app).post("/api/v1/assistant/chat").send({ message: "a" });
+    expect(invalidRes.status).toBe(400);
+
+    const prodSpy = vi.spyOn(models.ProductModel, "find").mockReturnValue({
+      populate: vi.fn().mockReturnValue({
+        sort: vi.fn().mockReturnValue({
+          limit: vi.fn().mockReturnValue({
+            lean: vi.fn().mockResolvedValue([
+              {
+                name: "Hand-carved Walnut Console",
+                category: "Furniture",
+                description: "Solid Indian walnut console",
+                baseAmountMinor: 42000,
+                currency: "USD",
+                minOrderQuantity: 5,
+                materials: ["Walnut"],
+                artisanProfileId: { businessName: "Aarav Woodworks", location: "Jodhpur" },
+              },
+            ]),
+          }),
+        }),
+      }),
+    } as never);
+    const artSpy = vi.spyOn(models.ArtisanProfileModel, "find").mockReturnValue({
+      sort: vi.fn().mockReturnValue({
+        limit: vi.fn().mockReturnValue({
+          lean: vi.fn().mockResolvedValue([
+            {
+              businessName: "Aarav Woodworks",
+              location: "Jodhpur",
+              craftSpecialties: ["Furniture"],
+              leadTimeDays: 35,
+            },
+          ]),
+        }),
+      }),
+    } as never);
+
+    const okRes = await request(app)
+      .post("/api/v1/assistant/chat")
+      .send({ message: "Looking for walnut console furniture" });
+    expect(okRes.status).toBe(200);
+    expect(okRes.body.data.reply).toBeTruthy();
+    expect(okRes.body.data.recommendedProducts.length).toBeGreaterThan(0);
+
+    prodSpy.mockRestore();
+    artSpy.mockRestore();
+  });
 });

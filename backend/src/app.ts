@@ -13,6 +13,7 @@ import { getUploadRootDir } from "./config/storage.ts";
 import { openApiSpec } from "./docs/openapi.ts";
 import { adminRouter } from "./modules/admin/admin.routes.ts";
 import { artisansRouter } from "./modules/artisan-profiles/artisan-profiles.routes.ts";
+import { assistantRouter } from "./modules/assistant/assistant.routes.ts";
 import { authRouter } from "./modules/auth/auth.routes.ts";
 import { billingRouter } from "./modules/billing/billing.routes.ts";
 import { companiesRouter } from "./modules/companies/companies.routes.ts";
@@ -21,6 +22,7 @@ import { milestonesRouter, ordersRouter } from "./modules/orders/orders.routes.t
 import { invoicesRouter, orderPaymentsRouter } from "./modules/payments/payments.routes.ts";
 import { productsRouter } from "./modules/products/products.routes.ts";
 import { quotesRouter } from "./modules/quotes/quotes.routes.ts";
+import { reviewsRouter } from "./modules/reviews/reviews.routes.ts";
 import { sourcingRequestsRouter } from "./modules/sourcing-requests/sourcing-requests.routes.ts";
 import { uploadsRouter } from "./modules/uploads/uploads.routes.ts";
 import { webhooksRouter } from "./modules/webhooks/webhooks.routes.ts";
@@ -107,6 +109,8 @@ v1.use("/invoices", invoicesRouter);
 v1.use("/billing", billingRouter);
 v1.use("/admin", adminRouter);
 v1.use("/notifications", notificationsRouter);
+v1.use("/reviews", reviewsRouter);
+v1.use("/assistant", assistantRouter);
 v1.use("/webhooks", webhooksRouter);
 
 app.use("/api/v1", v1);

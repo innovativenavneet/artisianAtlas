@@ -7,6 +7,7 @@ import {
   UserRole,
 } from "../../common/constants/enums.ts";
 import { AppError } from "../../common/errors/app-error.ts";
+import { buildPaginationMeta } from "../../common/pagination/pagination.ts";
 import { generateIdempotencyKey } from "../../common/utils/idempotency.ts";
 import { getStripeClient } from "../../config/stripe.ts";
 import {
@@ -207,6 +208,41 @@ export async function createOrderInvoice(
   });
 
   return { invoice: saved.toObject(), deduplicated: false };
+}
+
+export async function listInvoices(
+  actor: AuthenticatedUser,
+  query: { page: number; limit: number; orderId?: string },
+) {
+  const filter: Record<string, unknown> = {};
+  if (query.orderId) {
+    filter.orderId = new mongoose.Types.ObjectId(query.orderId);
+  }
+  if (actor.role === UserRole.BUYER) {
+    const company = await CompanyModel.findOne({
+      ownerUserId: new mongoose.Types.ObjectId(actor.userId),
+    }).lean();
+    if (!company) {
+      return { items: [], meta: buildPaginationMeta(query.page, query.limit, 0) };
+    }
+    filter.companyId = company._id;
+  } else if (actor.role !== UserRole.ADMIN) {
+    throw AppError.forbidden();
+  }
+
+  const [items, total] = await Promise.all([
+    InvoiceModel.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((query.page - 1) * query.limit)
+      .limit(query.limit)
+      .lean(),
+    InvoiceModel.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    meta: buildPaginationMeta(query.page, query.limit, total),
+  };
 }
 
 export async function getInvoiceById(actor: AuthenticatedUser, invoiceId: string) {
