@@ -1,30 +1,38 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
+import express from "express";
 
-type RequestHandler = (req: IncomingMessage, res: ServerResponse) => unknown;
+const entryApp = express();
+let innerApp: express.Express | null = null;
+let bootError: string | null = null;
 
-let cachedApp: RequestHandler | null = null;
+entryApp.use(async (req, res, next) => {
+  if (bootError) {
+    res.status(500).json({
+      error: {
+        code: "SERVER_BOOT_ERROR",
+        message: bootError,
+      },
+    });
+    return;
+  }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  try {
-    if (!cachedApp) {
-      const mod = (await import("./app.ts")) as { default: RequestHandler };
-      cachedApp = mod.default;
-    }
-    return cachedApp(req, res);
-  } catch (err) {
-    const message = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
-    const stack = err instanceof Error ? err.stack : undefined;
-    res.statusCode = 500;
-    res.setHeader("Content-Type", "application/json");
-    res.end(
-      JSON.stringify({
+  if (!innerApp) {
+    try {
+      const mod = (await import("./app.ts")) as { default: express.Express };
+      innerApp = mod.default;
+    } catch (err) {
+      bootError =
+        err instanceof Error ? `${err.name}: ${err.message}\n${err.stack ?? ""}` : String(err);
+      res.status(500).json({
         error: {
           code: "SERVER_BOOT_ERROR",
-          message,
-          stack,
+          message: bootError,
         },
-      }),
-    );
-    return undefined;
+      });
+      return;
+    }
   }
-}
+
+  innerApp(req, res, next);
+});
+
+export default entryApp;
