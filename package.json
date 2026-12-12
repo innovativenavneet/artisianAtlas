@@ -1,6 +1,7 @@
 {
   "name": "artisan-atlas",
   "private": true,
+  "type": "module",
   "workspaces": [
     "backend",
     "frontend"
