@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, getStoredSession } from "./api/client.ts";
+import { FloatingAiAssistant } from "./components/FloatingAiAssistant.tsx";
 import {
   AuthModal,
   Footer,
@@ -7,13 +8,20 @@ import {
   NotificationDrawer,
   ScreenMenu,
 } from "./components/ui.tsx";
+import { mergeCatalogArtisans, mergeCatalogProducts } from "./data/catalog.ts";
 import {
   ArtisansScreen,
   HomeScreen,
   MarketplaceScreen,
   ProductDetailScreen,
+  SourcingGuideScreen,
+  StoriesScreen,
+  type SourcingStartContext,
 } from "./screens/DiscoverScreens.tsx";
-import { AssistantScreen, SourcingScreen } from "./screens/SourceScreens.tsx";
+import {
+  savePendingSourcingDraft,
+  SourcingScreen,
+} from "./screens/SourceScreens.tsx";
 import {
   BuyerDashboardScreen,
   ConfirmationScreen,
@@ -41,26 +49,41 @@ import type {
   SourcingRequest,
 } from "./types.ts";
 
+const PROTECTED_ORDER_SCREENS: Screen[] = [
+  "quote",
+  "deposit",
+  "tracking",
+  "invoice",
+  "shipment",
+  "review",
+  "confirmation",
+];
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
 
   const [user, setUser] = useState<AuthUser | null>(() => getStoredSession().user);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [artisans, setArtisans] = useState<ArtisanProfile[]>([]);
+  const [apiProducts, setApiProducts] = useState<Product[]>([]);
+  const [apiArtisans, setApiArtisans] = useState<ArtisanProfile[]>([]);
   const [likedIds, setLikedIds] = useState<Set<string>>(() => new Set());
+  const [briefProducts, setBriefProducts] = useState<Product[]>([]);
+
+  const artisans = useMemo(() => mergeCatalogArtisans(apiArtisans), [apiArtisans]);
+  const products = useMemo(
+    () => mergeCatalogProducts(apiProducts, artisans),
+    [apiProducts, artisans],
+  );
 
   const [selectedCategory, setSelectedCategory] = useState("All products");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedArtisan, setSelectedArtisan] = useState<ArtisanProfile | null>(null);
-  const [sourcingPrefill, setSourcingPrefill] = useState<{
-    title?: string;
-    productType?: string;
-    description?: string;
-  } | null>(null);
+  const [sourcingContext, setSourcingContext] = useState<SourcingStartContext | null>(null);
+  const [sourcingRedirectNotice, setSourcingRedirectNotice] = useState<string | null>(null);
 
   const [requests, setRequests] = useState<SourcingRequest[]>([]);
   const [quotes, setQuotes] = useState<Quote[]>([]);
@@ -71,24 +94,94 @@ export default function App() {
   const [activeQuote, setActiveQuote] = useState<Quote | null>(null);
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
   const [lastRequest, setLastRequest] = useState<SourcingRequest | null>(null);
+  const [demoLocalRequest, setDemoLocalRequest] = useState(false);
   const [billingSuccess, setBillingSuccess] = useState(false);
 
-  const go = useCallback((s: Screen) => {
-    setScreen(s);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  const go = useCallback(
+    (target: Screen, options?: { bypassGuard?: boolean }) => {
+      // Legacy "assistant" route always maps to guided AI custom sourcing
+      const normalized: Screen = target === "assistant" ? "sourcing" : target;
+
+      if (!options?.bypassGuard && PROTECTED_ORDER_SCREENS.includes(normalized)) {
+        if (!user) {
+          setSourcingRedirectNotice(
+            "Custom quote and order steps require starting with our Guided AI Sourcing Assistant and signing in.",
+          );
+          setScreen("sourcing");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        // Prevent entering quote/order screens with zero active context
+        if (normalized === "quote" && !activeQuote && quotes.length === 0) {
+          setSourcingRedirectNotice(
+            "Complete an AI custom sourcing brief first to receive a commercial quote.",
+          );
+          setScreen("sourcing");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        if (
+          ["deposit", "tracking", "invoice", "shipment", "review"].includes(normalized) &&
+          !activeOrder &&
+          orders.length === 0
+        ) {
+          setSourcingRedirectNotice(
+            "Start with a custom sourcing brief and quote acceptance before accessing order steps.",
+          );
+          setScreen("sourcing");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        if (normalized === "confirmation" && !lastRequest && !activeOrder && !billingSuccess) {
+          setScreen("sourcing");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+      }
+
+      if (normalized !== "sourcing") {
+        setSourcingRedirectNotice(null);
+      }
+      setScreen(normalized);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [user, activeQuote, quotes.length, activeOrder, orders.length, lastRequest, billingSuccess],
+  );
+
+  const launchCustomSourcing = useCallback(
+    (ctx: SourcingStartContext, autoTriggerAuthIfLoggedOut = false) => {
+      setSourcingContext(ctx);
+      setSourcingRedirectNotice(null);
+
+      if (autoTriggerAuthIfLoggedOut && !user) {
+        savePendingSourcingDraft({
+          prompt: ctx.initialPrompt,
+          context: ctx,
+          awaitingAuth: true,
+          savedAt: new Date().toISOString(),
+        });
+        setScreen("sourcing");
+        setAuthNotice(
+          "Your sourcing prompt is saved! Sign in or create a free buyer account to continue.",
+        );
+        setAuthOpen(true);
+      } else {
+        setScreen("sourcing");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [user],
+  );
 
   const loadPublicData = useCallback(async () => {
     try {
       const [prods, arts] = await Promise.all([api.listProducts(), api.listArtisans()]);
-      setProducts(prods);
-      setArtisans(arts);
-      if (!selectedProduct && prods[0]) setSelectedProduct(prods[0]);
-      if (!selectedArtisan && arts[0]) setSelectedArtisan(arts[0]);
+      setApiProducts(prods);
+      setApiArtisans(arts);
     } catch {
-      // Backend might be offline during static preview
+      // Backend might be offline during static preview; centralized sample data covers it
     }
-  }, [selectedArtisan, selectedProduct]);
+  }, []);
 
   const loadAuthenticatedData = useCallback(async (activeUser: AuthUser | null) => {
     if (!activeUser) {
@@ -130,6 +223,14 @@ export default function App() {
   }, [loadPublicData]);
 
   useEffect(() => {
+    if (!selectedProduct && products[0]) setSelectedProduct(products[0]);
+  }, [products, selectedProduct]);
+
+  useEffect(() => {
+    if (!selectedArtisan && artisans[0]) setSelectedArtisan(artisans[0]);
+  }, [artisans, selectedArtisan]);
+
+  useEffect(() => {
     if (getStoredSession().accessToken) {
       api
         .me()
@@ -145,12 +246,26 @@ export default function App() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const targetScreen = params.get("screen") as Screen | null;
-    if (params.get("billing") === "success") {
-      setBillingSuccess(true);
+    const rawTarget = params.get("screen") as Screen | null;
+    const isStripeReturn =
+      params.get("billing") === "success" || params.get("deposit") === "success";
+
+    if (isStripeReturn) {
+      setBillingSuccess(params.get("billing") === "success");
       setScreen("confirmation");
-    } else if (targetScreen) {
-      setScreen(targetScreen);
+      return;
+    }
+
+    if (rawTarget) {
+      const target: Screen = rawTarget === "assistant" ? "sourcing" : rawTarget;
+      if (PROTECTED_ORDER_SCREENS.includes(target) && !getStoredSession().user) {
+        setSourcingRedirectNotice(
+          "Protected custom order routes start with our Guided AI Sourcing Assistant.",
+        );
+        setScreen("sourcing");
+      } else {
+        setScreen(target);
+      }
     }
   }, []);
 
@@ -160,6 +275,14 @@ export default function App() {
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
+    });
+  }
+
+  function toggleBriefProduct(product: Product) {
+    setBriefProducts((prev) => {
+      const exists = prev.some((p) => p._id === product._id);
+      if (exists) return prev.filter((p) => p._id !== product._id);
+      return [...prev, product];
     });
   }
 
@@ -176,6 +299,8 @@ export default function App() {
       prev.map((n) => (n._id === id ? { ...n, readAt: new Date().toISOString() } : n)),
     );
   }
+
+  const briefIdSet = useMemo(() => new Set(briefProducts.map((p) => p._id)), [briefProducts]);
 
   let content: React.ReactNode;
   switch (screen) {
@@ -214,6 +339,24 @@ export default function App() {
             setSelectedProduct(p);
             go("product");
           }}
+          onStartCustomSourcing={() => go("sourcing")}
+        />
+      );
+      break;
+    case "stories":
+      content = (
+        <StoriesScreen
+          products={products}
+          artisans={artisans}
+          onSelectProduct={(p) => {
+            setSelectedProduct(p);
+            go("product");
+          }}
+          onSelectArtisan={(a) => {
+            setSelectedArtisan(a);
+            go("artisan");
+          }}
+          onRequestCustomVersion={(ctx) => launchCustomSourcing(ctx)}
         />
       );
       break;
@@ -221,16 +364,17 @@ export default function App() {
       content = (
         <ProductDetailScreen
           product={selectedProduct}
+          allProducts={products}
           artisans={artisans}
-          onSelectArtisan={(a) => setSelectedArtisan(a)}
-          onStartQuoteForProduct={(p) => {
-            setSourcingPrefill({
-              title: `Custom order: ${p.name}`,
-              productType: p.category,
-              description: `Interested in customizing "${p.name}" (${p.materials.join(", ")}).`,
-            });
-            go("sourcing");
+          briefIds={briefIdSet}
+          onSelectProduct={(p) => {
+            setSelectedProduct(p);
+            go("product");
           }}
+          onSelectArtisan={(a) => setSelectedArtisan(a)}
+          onRequestQuote={(ctx) => launchCustomSourcing(ctx)}
+          onCustomizeProduct={(ctx) => launchCustomSourcing(ctx)}
+          onToggleBriefItem={toggleBriefProduct}
           go={go}
         />
       );
@@ -247,6 +391,12 @@ export default function App() {
             setSelectedProduct(p);
             go("product");
           }}
+          onExploreWorkshopProducts={(cat) => {
+            setSelectedCategory("All products");
+            setSearchQuery(cat === "All products" ? "" : cat);
+            go("marketplace");
+          }}
+          onSendSourcingRequest={(ctx) => launchCustomSourcing(ctx)}
           go={go}
         />
       );
@@ -263,46 +413,56 @@ export default function App() {
             setSelectedProduct(p);
             go("product");
           }}
+          onExploreWorkshopProducts={(cat) => {
+            setSelectedCategory("All products");
+            setSearchQuery(cat === "All products" ? "" : cat);
+            go("marketplace");
+          }}
+          onSendSourcingRequest={(ctx) => launchCustomSourcing(ctx)}
           go={go}
         />
       );
       break;
     case "sourcing":
+    case "assistant":
       content = (
         <SourcingScreen
           user={user}
-          prefill={sourcingPrefill}
-          onOpenAuth={() => setAuthOpen(true)}
-          onCreated={(req) => {
-            setLastRequest(req);
-            setRequests((prev) => [req, ...prev]);
-            setBillingSuccess(false);
-            setActiveOrder(null);
-            go("confirmation");
-          }}
-        />
-      );
-      break;
-    case "assistant":
-      content = (
-        <AssistantScreen
-          products={products}
+          startContext={sourcingContext}
+          briefProducts={briefProducts}
+          allProducts={products}
+          redirectNotice={sourcingRedirectNotice}
+          onClearBriefProducts={() => setBriefProducts([])}
           onSelectProduct={(p) => {
             setSelectedProduct(p);
             go("product");
           }}
-          onCreateBriefFromAssistant={(prefill) => {
-            setSourcingPrefill(prefill);
-            go("sourcing");
+          onRequireAuth={(reason) => {
+            setAuthNotice(reason);
+            setAuthOpen(true);
+          }}
+          onCreated={(req, isDemoLocal) => {
+            setLastRequest(req);
+            setDemoLocalRequest(Boolean(isDemoLocal));
+            setRequests((prev) => [req, ...prev]);
+            setBillingSuccess(false);
+            setActiveOrder(null);
+            go("confirmation", { bypassGuard: true });
           }}
         />
       );
+      break;
+    case "sourcing-guide":
+      content = <SourcingGuideScreen go={go} />;
       break;
     case "buyer":
       content = (
         <BuyerDashboardScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           requests={requests}
           quotes={quotes}
           orders={orders}
@@ -310,11 +470,11 @@ export default function App() {
           notifications={notifications}
           onSelectQuote={(q) => {
             setActiveQuote(q);
-            go("quote");
+            go("quote", { bypassGuard: true });
           }}
           onSelectOrder={(o, target) => {
             setActiveOrder(o);
-            go(target);
+            go(target, { bypassGuard: true });
           }}
           onRefresh={() => loadAuthenticatedData(user)}
           go={go}
@@ -325,14 +485,17 @@ export default function App() {
       content = (
         <QuoteScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           quote={activeQuote}
           onAccepted={(order, updatedQuote) => {
             setQuotes((prev) => prev.map((q) => (q._id === updatedQuote._id ? updatedQuote : q)));
             setOrders((prev) => [order, ...prev]);
             setActiveQuote(updatedQuote);
             setActiveOrder(order);
-            go("deposit");
+            go("deposit", { bypassGuard: true });
           }}
           onDeclined={(updatedQuote) => {
             setQuotes((prev) => prev.map((q) => (q._id === updatedQuote._id ? updatedQuote : q)));
@@ -347,7 +510,10 @@ export default function App() {
       content = (
         <DepositScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           order={activeOrder}
           go={go}
         />
@@ -359,6 +525,7 @@ export default function App() {
           order={activeOrder}
           request={lastRequest}
           billingSuccess={billingSuccess}
+          demoLocal={demoLocalRequest}
           go={go}
         />
       );
@@ -367,7 +534,10 @@ export default function App() {
       content = (
         <TrackingScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           order={activeOrder}
           go={go}
         />
@@ -377,7 +547,10 @@ export default function App() {
       content = (
         <InvoiceScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           order={activeOrder}
           go={go}
         />
@@ -387,7 +560,10 @@ export default function App() {
       content = (
         <ShipmentScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           order={activeOrder}
           onOrderUpdated={(updated) => {
             setActiveOrder(updated);
@@ -401,7 +577,10 @@ export default function App() {
       content = (
         <ReviewScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           orders={orders}
           selectedOrder={activeOrder}
           go={go}
@@ -412,7 +591,10 @@ export default function App() {
       content = (
         <ArtisanDashboardScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           go={go}
         />
       );
@@ -421,7 +603,10 @@ export default function App() {
       content = (
         <ProductManagementScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           products={products}
           onProductsChanged={loadPublicData}
           go={go}
@@ -432,7 +617,10 @@ export default function App() {
       content = (
         <AdminOverviewScreen
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => {
+            setAuthNotice(null);
+            setAuthOpen(true);
+          }}
           artisans={artisans}
           go={go}
         />
@@ -440,21 +628,35 @@ export default function App() {
       break;
   }
 
-  const showFooter = ["home", "marketplace", "product", "artisans", "artisan"].includes(screen);
+  const showFooter = [
+    "home",
+    "marketplace",
+    "stories",
+    "product",
+    "artisans",
+    "artisan",
+    "sourcing",
+    "sourcing-guide",
+  ].includes(screen);
 
   return (
     <div className="min-h-screen bg-[#FFFDF9] text-[#222]">
       <Header
+        currentScreen={screen}
         go={go}
         openMenu={() => setMenuOpen(true)}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSearchSubmit={() => go("marketplace")}
         user={user}
-        onOpenAuth={() => setAuthOpen(true)}
+        onOpenAuth={() => {
+          setAuthNotice(null);
+          setAuthOpen(true);
+        }}
         onLogout={handleLogout}
         notifications={notifications}
         onOpenNotifications={() => setNotifOpen(true)}
+        briefCount={briefProducts.length}
       />
 
       {content}
@@ -462,15 +664,25 @@ export default function App() {
       {showFooter && <Footer go={go} />}
 
       {menuOpen && (
-        <ScreenMenu current={screen} go={go} close={() => setMenuOpen(false)} />
+        <ScreenMenu current={screen} user={user} go={go} close={() => setMenuOpen(false)} />
       )}
 
       <AuthModal
         open={authOpen}
-        onClose={() => setAuthOpen(false)}
+        contextNotice={authNotice}
+        onClose={() => {
+          setAuthOpen(false);
+          setAuthNotice(null);
+        }}
         onAuthenticated={(loggedInUser) => {
           setUser(loggedInUser);
+          setAuthNotice(null);
           loadAuthenticatedData(loggedInUser);
+
+          // Preserve guided AI custom sourcing flow if user was in the middle of it
+          if (screen === "sourcing") {
+            return;
+          }
           if (loggedInUser.role === "ADMIN") go("admin");
           else if (loggedInUser.role === "ARTISAN") go("artisan-dashboard");
           else if (screen === "home") go("buyer");
@@ -482,6 +694,18 @@ export default function App() {
         notifications={notifications}
         onClose={() => setNotifOpen(false)}
         onMarkRead={handleMarkNotificationRead}
+      />
+
+      <FloatingAiAssistant
+        currentScreen={screen}
+        selectedProduct={selectedProduct}
+        selectedArtisan={selectedArtisan}
+        allProducts={products}
+        onSelectProduct={(p) => {
+          setSelectedProduct(p);
+          go("product");
+        }}
+        onLaunchCustomSourcing={(ctx) => launchCustomSourcing(ctx, true)}
       />
     </div>
   );

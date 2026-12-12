@@ -411,21 +411,33 @@ export function BuyerDashboardScreen({
               <Button onClick={() => go("sourcing")}>+ New brief</Button>
             </div>
             <div className="space-y-3">
-              {requests.map((r) => (
-                <div
-                  key={r._id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-black/8 p-4"
-                >
-                  <div>
-                    <p className="font-bold">{r.title}</p>
-                    <p className="mt-1 text-xs text-[#707070]">
-                      {r.productType} · {r.quantity} pcs · Target{" "}
-                      {formatMoney(r.targetBudgetMinor, r.currency)} · {r.destinationCountry}
-                    </p>
-                  </div>
-                  <StatusPill status={r.status} />
+              {requests.length === 0 ? (
+                <div className="rounded-xl bg-[#F7F1E8] p-6 text-center">
+                  <p className="font-semibold text-[#222]">No custom sourcing requests yet</p>
+                  <p className="mt-1 text-xs text-[#707070]">
+                    Describe your project to our AI Sourcing Assistant to create your first structured brief.
+                  </p>
+                  <Button onClick={() => go("sourcing")} className="mt-4">
+                    Start Custom Sourcing
+                  </Button>
                 </div>
-              ))}
+              ) : (
+                requests.map((r) => (
+                  <div
+                    key={r._id}
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-black/8 p-4"
+                  >
+                    <div>
+                      <p className="font-bold">{r.title}</p>
+                      <p className="mt-1 text-xs text-[#707070]">
+                        {r.productType} · {r.quantity} pcs · Target{" "}
+                        {formatMoney(r.targetBudgetMinor, r.currency)} · {r.destinationCountry}
+                      </p>
+                    </div>
+                    <StatusPill status={r.status} />
+                  </div>
+                ))
+              )}
             </div>
           </div>
         )}
@@ -467,39 +479,51 @@ export function BuyerDashboardScreen({
           <div className="rounded-2xl border border-black/7 bg-white p-6">
             <h2 className="mb-5 font-heading text-xl font-bold">Your orders</h2>
             <div className="space-y-3">
-              {orders.map((o) => (
-                <div
-                  key={o._id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-black/8 p-4"
-                >
-                  <div>
-                    <p className="font-bold">
-                      {o.orderNumber} · {o.items[0]?.description}
-                    </p>
-                    <p className="mt-1 text-xs text-[#707070]">
-                      Paid {formatMoney(o.amountPaidMinor, o.currency)} of{" "}
-                      {formatMoney(o.totalMinor, o.currency)}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill status={o.status} />
-                    {!o.depositPaid && (
-                      <Button onClick={() => onSelectOrder(o, "deposit")}>Pay deposit</Button>
-                    )}
-                    <Button secondary onClick={() => onSelectOrder(o, "tracking")}>
-                      Track
-                    </Button>
-                    <Button secondary onClick={() => onSelectOrder(o, "invoice")}>
-                      Invoices
-                    </Button>
-                    {(o.status === "SHIPPED" || o.status === "DELIVERED") && (
-                      <Button secondary onClick={() => onSelectOrder(o, "shipment")}>
-                        Shipment
-                      </Button>
-                    )}
-                  </div>
+              {orders.length === 0 ? (
+                <div className="rounded-xl bg-[#F7F1E8] p-6 text-center">
+                  <p className="font-semibold text-[#222]">No active orders yet</p>
+                  <p className="mt-1 text-xs text-[#707070]">
+                    Once you accept a commercial quote and authorize the deposit, your production milestones and shipments appear here.
+                  </p>
+                  <Button secondary onClick={() => go("marketplace")} className="mt-4">
+                    Explore the Craft
+                  </Button>
                 </div>
-              ))}
+              ) : (
+                orders.map((o) => (
+                  <div
+                    key={o._id}
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-black/8 p-4"
+                  >
+                    <div>
+                      <p className="font-bold">
+                        {o.orderNumber} · {o.items[0]?.description}
+                      </p>
+                      <p className="mt-1 text-xs text-[#707070]">
+                        Paid {formatMoney(o.amountPaidMinor, o.currency)} of{" "}
+                        {formatMoney(o.totalMinor, o.currency)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusPill status={o.status} />
+                      {!o.depositPaid && (
+                        <Button onClick={() => onSelectOrder(o, "deposit")}>Pay deposit</Button>
+                      )}
+                      <Button secondary onClick={() => onSelectOrder(o, "tracking")}>
+                        Track
+                      </Button>
+                      <Button secondary onClick={() => onSelectOrder(o, "invoice")}>
+                        Invoices
+                      </Button>
+                      {(o.status === "SHIPPED" || o.status === "DELIVERED") && (
+                        <Button secondary onClick={() => onSelectOrder(o, "shipment")}>
+                          Shipment
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         )}
@@ -993,11 +1017,13 @@ export function ConfirmationScreen({
   order,
   request,
   billingSuccess,
+  demoLocal,
   go,
 }: {
   order: Order | null;
   request: SourcingRequest | null;
   billingSuccess?: boolean;
+  demoLocal?: boolean;
   go: (s: Screen) => void;
 }) {
   return (
@@ -1011,21 +1037,27 @@ export function ConfirmationScreen({
             ? "Membership active"
             : order
               ? "Order confirmed"
-              : "Sourcing brief submitted"}
+              : demoLocal
+                ? "Demo brief saved locally"
+                : "Sourcing brief submitted"}
         </p>
         <h1 className="mt-3 font-heading text-4xl font-bold tracking-[-.04em]">
           {billingSuccess
             ? "Your sourcing membership is live"
             : order
               ? "Your makers are ready"
-              : "We've received your brief"}
+              : demoLocal
+                ? "Your demo brief is structured"
+                : "We've received your brief"}
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-[#707070]">
           {billingSuccess
             ? "Stripe has confirmed your membership checkout. Included sample, revision, and QC allowances are ready."
             : order
               ? `Order ${order.orderNumber} is recorded. Once Stripe confirms your deposit webhook, workshop production begins.`
-              : `Request "${request?.title ?? "Custom project"}" has been saved. Our trade desk will assign a verified workshop and prepare your quote.`}
+              : demoLocal
+                ? `Demo preview: "${request?.title ?? "Custom project"}" was structured locally because the backend API is currently offline. Connect the backend server to persist briefs and receive live quotes.`
+                : `Request "${request?.title ?? "Custom project"}" has been saved. Our trade desk will assign a suitable workshop and prepare an itemized quote.`}
         </p>
 
         {order && (

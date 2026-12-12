@@ -22,7 +22,16 @@ export const createProductSchema = z.object({
   images: z
     .array(
       z.object({
-        url: z.url(),
+        url: z
+          .string()
+          .trim()
+          .refine(
+            (val) =>
+              val.startsWith("/assets/") ||
+              val.startsWith("/uploads/") ||
+              /^https?:\/\/.+/.test(val),
+            "Image URL must be an http(s) URL or a local /assets or /uploads path",
+          ),
         sortOrder: z.coerce.number().int().min(0).default(0),
         altText: z.string().max(200).default(""),
       }),

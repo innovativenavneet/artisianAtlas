@@ -1,26 +1,25 @@
 import { useState, type ReactNode } from "react";
 import { api, ApiError } from "../api/client.ts";
+import { GlobalCraftLogo } from "./BrandLogo.tsx";
 import type { AuthUser, NotificationItem, Product, Screen } from "../types.ts";
 
-export const SCREENS: { id: Screen; label: string; group: string }[] = [
-  { id: "home", label: "Homepage", group: "Discover" },
-  { id: "marketplace", label: "Product marketplace", group: "Discover" },
-  { id: "product", label: "Product details", group: "Discover" },
-  { id: "artisans", label: "Artisan directory", group: "Discover" },
-  { id: "artisan", label: "Artisan profile", group: "Discover" },
-  { id: "sourcing", label: "Custom sourcing brief", group: "Source" },
-  { id: "assistant", label: "AI sourcing assistant", group: "Source" },
-  { id: "buyer", label: "Buyer dashboard", group: "Buyer workflow" },
-  { id: "quote", label: "Quote negotiation", group: "Buyer workflow" },
-  { id: "deposit", label: "Deposit payment", group: "Buyer workflow" },
-  { id: "confirmation", label: "Order confirmation", group: "Buyer workflow" },
-  { id: "tracking", label: "Production tracking", group: "Buyer workflow" },
-  { id: "invoice", label: "Final invoice", group: "Buyer workflow" },
-  { id: "shipment", label: "Shipment tracking", group: "Buyer workflow" },
-  { id: "review", label: "Submit review", group: "Buyer workflow" },
-  { id: "artisan-dashboard", label: "Artisan dashboard", group: "Partner tools" },
-  { id: "products", label: "Product management", group: "Partner tools" },
-  { id: "admin", label: "Admin overview", group: "Partner tools" },
+export const SCREENS: { id: Screen; label: string; group: string; protectedRoute?: boolean }[] = [
+  { id: "home", label: "Home", group: "Discover" },
+  { id: "marketplace", label: "Explore the Craft", group: "Discover" },
+  { id: "stories", label: "Objects with Story", group: "Discover" },
+  { id: "artisans", label: "Meet Our Artisan Partners", group: "Discover" },
+  { id: "sourcing", label: "AI Custom Sourcing", group: "Source" },
+  { id: "sourcing-guide", label: "B2B Sourcing Guide", group: "Source" },
+  { id: "buyer", label: "Buyer Portal & Orders", group: "Buyer workflow" },
+  { id: "quote", label: "Quote Review", group: "Buyer workflow", protectedRoute: true },
+  { id: "deposit", label: "Deposit Checkout", group: "Buyer workflow", protectedRoute: true },
+  { id: "tracking", label: "Production Tracking", group: "Buyer workflow", protectedRoute: true },
+  { id: "invoice", label: "Invoices & Payments", group: "Buyer workflow", protectedRoute: true },
+  { id: "shipment", label: "Shipment Tracking", group: "Buyer workflow", protectedRoute: true },
+  { id: "review", label: "Submit Workshop Review", group: "Buyer workflow", protectedRoute: true },
+  { id: "artisan-dashboard", label: "Artisan Portal", group: "Partner tools" },
+  { id: "products", label: "Catalog Studio", group: "Partner tools" },
+  { id: "admin", label: "Admin Trade Desk", group: "Partner tools" },
 ];
 
 export function formatMoney(minor: number, currency = "USD"): string {
@@ -258,55 +257,75 @@ export function ProductCard({
   onSelect: () => void;
 }) {
   const visual = getProductVisual(product, index);
+  const priceLabel = product.maxAmountMinor
+    ? `${formatMoney(product.baseAmountMinor, product.currency)}–${formatMoney(product.maxAmountMinor, product.currency)}`
+    : formatMoney(product.baseAmountMinor, product.currency);
+
   return (
-    <article className="group min-w-0 cursor-pointer" onClick={onSelect}>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#F7F1E8]">
+    <article
+      className="group min-w-0 cursor-pointer rounded-[22px] border border-black/6 bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(40,30,20,.07)]"
+      onClick={onSelect}
+    >
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-[#F7F1E8]">
         <img
           src={visual.src}
-          alt={product.name}
+          alt={product.images?.[0]?.altText || product.name}
+          onError={(e) => {
+            e.currentTarget.src = "/assets/products/walnut-console.jpg";
+          }}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           style={{ objectPosition: visual.objectPosition }}
         />
         {onToggleLike && (
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onToggleLike();
             }}
             aria-label={liked ? "Remove from saved" : "Save product"}
-            className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-sm ${
+            className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/95 shadow-sm ${
               liked ? "text-[#F1641E]" : "text-[#222]"
             }`}
           >
             <Icon name="heart" size={18} />
           </button>
         )}
-        {product.customizable && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold backdrop-blur">
-            CUSTOMIZABLE
-          </span>
-        )}
-      </div>
-      <div className="pt-3">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-heading font-bold leading-snug">{product.name}</h3>
-          <strong className="whitespace-nowrap text-sm">
-            {formatMoney(product.baseAmountMinor, product.currency)}
-          </strong>
+        <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+          {product.customizable && (
+            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#222] backdrop-blur">
+              CUSTOMIZABLE
+            </span>
+          )}
+          {product.isSample && (
+            <span className="rounded-full bg-[#222]/80 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur">
+              SAMPLE ESTIMATE
+            </span>
+          )}
         </div>
-        <p className="mt-1 text-sm text-[#707070]">
-          {product.artisan?.businessName ?? "Verified Workshop"} ·{" "}
-          {product.artisan?.location ?? "India"}
+      </div>
+      <div className="px-1 pt-3 pb-1">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-heading text-[15px] font-bold leading-snug text-[#222] group-hover:text-[#F1641E]">
+            {product.name}
+          </h3>
+          <strong className="whitespace-nowrap text-sm text-[#222]">{priceLabel}</strong>
+        </div>
+        <p className="mt-1 text-xs text-[#707070]">
+          {product.artisan?.businessName ?? "Artisan Workshop"} ·{" "}
+          {product.artisan?.location ?? product.origin ?? "India"}
         </p>
-        <p className="mt-1 text-xs font-semibold text-[#707070]">
-          Starting price · MOQ {product.minOrderQuantity}
-        </p>
+        <div className="mt-2 flex items-center justify-between text-[11px] font-semibold text-[#5c5852]">
+          <span>Est. B2B price · MOQ {product.minOrderQuantity}</span>
+          <span>~{product.leadTimeDays ?? product.artisan?.leadTimeDays ?? 30}d lead</span>
+        </div>
       </div>
     </article>
   );
 }
 
 export function Header({
+  currentScreen,
   go,
   openMenu,
   searchQuery,
@@ -317,7 +336,9 @@ export function Header({
   onLogout,
   notifications,
   onOpenNotifications,
+  briefCount = 0,
 }: {
+  currentScreen: Screen;
   go: (s: Screen) => void;
   openMenu: () => void;
   searchQuery: string;
@@ -328,6 +349,7 @@ export function Header({
   onLogout: () => void;
   notifications: NotificationItem[];
   onOpenNotifications: () => void;
+  briefCount?: number;
 }) {
   const unreadCount = notifications.filter((n) => !n.readAt).length;
   const dashboardScreen: Screen =
@@ -337,30 +359,55 @@ export function Header({
         ? "artisan-dashboard"
         : "buyer";
 
+  const navLinks: Array<{ id: Screen; label: string }> = [
+    { id: "marketplace", label: "Explore the Craft" },
+    { id: "stories", label: "Objects with Story" },
+    { id: "artisans", label: "Artisan Partners" },
+    { id: "sourcing", label: "Custom Sourcing" },
+  ];
+
   return (
     <header className="sticky top-0 z-40 border-b border-black/7 bg-[#FFFDF9]/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-4 px-5 lg:gap-6 lg:px-10">
-        <button onClick={() => go("home")} className="flex shrink-0 items-center gap-2 text-left">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-[#F1641E] text-white">
-            <Icon name="spark" size={18} />
-          </span>
-          <span className="font-heading text-[19px] font-extrabold tracking-[-.04em]">
-            Artisan <span className="text-[#F1641E]">Atlas</span>
-          </span>
+      <div className="mx-auto flex h-[74px] max-w-[1440px] items-center gap-4 px-4 lg:gap-6 lg:px-10">
+        <button
+          onClick={() => go("home")}
+          aria-label="GlobalCraft TradeDesk Home"
+          className="shrink-0"
+        >
+          <GlobalCraftLogo size="md" />
         </button>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium lg:flex">
-          <button onClick={() => go("marketplace")} className="hover:text-[#F1641E]">
-            Shop products
-          </button>
-          <button onClick={() => go("artisans")} className="hover:text-[#F1641E]">
-            Meet artisans
-          </button>
-          <button onClick={() => go("sourcing")} className="hover:text-[#F1641E]">
-            Custom sourcing
-          </button>
-          <button onClick={() => go("assistant")} className="hover:text-[#F1641E]">
-            AI assistant
+        <nav className="hidden items-center gap-5 text-sm font-medium xl:gap-6 lg:flex" aria-label="Main navigation">
+          {navLinks.map((item) => {
+            const active =
+              currentScreen === item.id ||
+              (item.id === "marketplace" && currentScreen === "product") ||
+              (item.id === "artisans" && currentScreen === "artisan");
+            return (
+              <button
+                key={item.id}
+                onClick={() => go(item.id)}
+                className={`whitespace-nowrap transition hover:text-[#F1641E] ${
+                  active ? "font-bold text-[#F1641E]" : "text-[#222]"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+          <button
+            onClick={() => go(user ? dashboardScreen : "buyer")}
+            className={`whitespace-nowrap transition hover:text-[#F1641E] ${
+              ["buyer", "quote", "deposit", "tracking", "invoice", "shipment", "artisan-dashboard", "admin"].includes(currentScreen)
+                ? "font-bold text-[#F1641E]"
+                : "text-[#5c5852]"
+            }`}
+          >
+            {user?.role === "ARTISAN"
+              ? "Artisan Portal"
+              : user?.role === "ADMIN"
+                ? "Admin Desk"
+                : "Buyer Portal"}
           </button>
         </nav>
 
@@ -369,18 +416,30 @@ export function Header({
             e.preventDefault();
             onSearchSubmit();
           }}
-          className="ml-auto hidden max-w-xs flex-1 items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 md:flex"
+          className="ml-auto hidden max-w-[260px] flex-1 items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 md:flex"
         >
-          <Icon name="search" size={17} />
+          <Icon name="search" size={16} />
           <input
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
+            aria-label="Search products, crafts, and Indian regions"
             className="w-full bg-transparent text-sm outline-none"
-            placeholder="Search products, crafts, regions"
+            placeholder="Search crafts, regions..."
           />
         </form>
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
+          {briefCount > 0 && (
+            <button
+              onClick={() => go("sourcing")}
+              title="Open your Custom Sourcing Brief"
+              className="hidden items-center gap-1.5 rounded-full bg-[#FFF1E8] px-3 py-1.5 text-xs font-bold text-[#C94C0D] hover:bg-[#F3D5C0] sm:inline-flex"
+            >
+              <Icon name="bag" size={14} />
+              <span>Brief ({briefCount})</span>
+            </button>
+          )}
+
           {user ? (
             <>
               <button
@@ -422,10 +481,11 @@ export function Header({
 
           <button
             onClick={openMenu}
-            className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-2 text-sm font-semibold hover:border-[#F1641E]"
+            aria-label="Open navigation menu"
+            className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-2 text-xs font-semibold hover:border-[#F1641E]"
           >
-            <Icon name="menu" size={18} />
-            <span className="hidden sm:inline">18 screens</span>
+            <Icon name="menu" size={17} />
+            <span className="hidden sm:inline">Menu</span>
           </button>
         </div>
       </div>
@@ -435,10 +495,12 @@ export function Header({
 
 export function ScreenMenu({
   current,
+  user,
   go,
   close,
 }: {
   current: Screen;
+  user: AuthUser | null;
   go: (s: Screen) => void;
   close: () => void;
 }) {
@@ -448,16 +510,13 @@ export function ScreenMenu({
       <aside
         className="ml-auto h-full w-full max-w-md overflow-y-auto bg-[#FFFDF9] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
+        aria-label="Navigation Drawer"
       >
         <div className="mb-7 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
-              Platform navigator
-            </p>
-            <h2 className="mt-1 font-heading text-2xl font-bold">Explore all screens</h2>
-          </div>
+          <GlobalCraftLogo size="sm" />
           <button
             onClick={close}
+            aria-label="Close navigation menu"
             className="grid h-10 w-10 place-items-center rounded-full bg-[#F4F4F2]"
           >
             <Icon name="close" />
@@ -467,23 +526,33 @@ export function ScreenMenu({
           <div key={g} className="mb-6">
             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#707070]">{g}</p>
             <div className="grid gap-1">
-              {SCREENS.filter((s) => s.group === g).map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => {
-                    go(s.id);
-                    close();
-                  }}
-                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-semibold ${
-                    current === s.id
-                      ? "bg-[#FFF1E8] text-[#D95216]"
-                      : "hover:bg-[#F4F4F2]"
-                  }`}
-                >
-                  <span>{s.label}</span>
-                  <Icon name="chevron" size={16} />
-                </button>
-              ))}
+              {SCREENS.filter((s) => s.group === g).map((s) => {
+                const needsGuidedFlow = s.protectedRoute && !user;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => {
+                      go(s.id);
+                      close();
+                    }}
+                    className={`flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-semibold ${
+                      current === s.id
+                        ? "bg-[#FFF1E8] text-[#D95216]"
+                        : "hover:bg-[#F4F4F2]"
+                    }`}
+                  >
+                    <span>
+                      {s.label}
+                      {needsGuidedFlow && (
+                        <span className="ml-2 text-[10px] font-bold uppercase text-[#707070]">
+                          (Guided intake)
+                        </span>
+                      )}
+                    </span>
+                    <Icon name="chevron" size={16} />
+                  </button>
+                );
+              })}
             </div>
           </div>
         ))}
@@ -495,54 +564,55 @@ export function ScreenMenu({
 export function Footer({ go }: { go: (s: Screen) => void }) {
   return (
     <footer className="border-t border-black/8 bg-[#FFFDF9]">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-10">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-[1.5fr_repeat(3,1fr)] lg:px-10">
         <div>
-          <div className="font-heading text-xl font-extrabold">
-            Artisan <span className="text-[#F1641E]">Atlas</span>
-          </div>
+          <GlobalCraftLogo size="md" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#707070]">
-            Exceptional Indian craftsmanship, professionally sourced for international buyers and hospitality studios.
+            GlobalCraft TradeDesk connects international hospitality, design, and retail buyers with Indian craft workshops for bespoke B2B sourcing, milestone visibility, and export delivery.
+          </p>
+          <p className="mt-3 text-xs text-[#707070]">
+            Illustrative catalog prices are indicative B2B estimates until confirmed by a formal quote.
           </p>
         </div>
         <div>
-          <p className="font-bold">Discover</p>
-          <button onClick={() => go("marketplace")} className="mt-3 block text-sm text-[#707070] hover:text-[#222]">
-            Products
+          <p className="font-bold text-[#222]">Discover</p>
+          <button onClick={() => go("marketplace")} className="mt-3 block text-sm text-[#707070] hover:text-[#F1641E]">
+            Explore the Craft
           </button>
-          <button onClick={() => go("artisans")} className="mt-3 block text-sm text-[#707070] hover:text-[#222]">
-            Artisans
+          <button onClick={() => go("stories")} className="mt-3 block text-sm text-[#707070] hover:text-[#F1641E]">
+            Objects with Story
           </button>
-          <button onClick={() => go("home")} className="mt-3 block text-sm text-[#707070] hover:text-[#222]">
-            Collections
-          </button>
-        </div>
-        <div>
-          <p className="font-bold">Source</p>
-          <button onClick={() => go("sourcing")} className="mt-3 block text-sm text-[#707070] hover:text-[#222]">
-            Custom brief
-          </button>
-          <button onClick={() => go("assistant")} className="mt-3 block text-sm text-[#707070] hover:text-[#222]">
-            AI assistant
-          </button>
-          <button onClick={() => go("buyer")} className="mt-3 block text-sm text-[#707070] hover:text-[#222]">
-            Buyer portal
+          <button onClick={() => go("artisans")} className="mt-3 block text-sm text-[#707070] hover:text-[#F1641E]">
+            Artisan Partners
           </button>
         </div>
         <div>
-          <p className="font-bold">Partners</p>
-          <button onClick={() => go("artisan-dashboard")} className="mt-3 block text-sm text-[#707070] hover:text-[#222]">
-            Artisan portal
+          <p className="font-bold text-[#222]">Sourcing & Buyers</p>
+          <button onClick={() => go("sourcing")} className="mt-3 block text-sm text-[#707070] hover:text-[#F1641E]">
+            Start Custom Sourcing
           </button>
-          <button onClick={() => go("products")} className="mt-3 block text-sm text-[#707070] hover:text-[#222]">
-            Catalog studio
+          <button onClick={() => go("sourcing-guide")} className="mt-3 block text-sm text-[#707070] hover:text-[#F1641E]">
+            B2B Sourcing Guide
           </button>
-          <button onClick={() => go("admin")} className="mt-3 block text-sm text-[#707070] hover:text-[#222]">
-            Admin trade desk
+          <button onClick={() => go("buyer")} className="mt-3 block text-sm text-[#707070] hover:text-[#F1641E]">
+            Buyer Portal & Orders
+          </button>
+        </div>
+        <div>
+          <p className="font-bold text-[#222]">Workshops & Operations</p>
+          <button onClick={() => go("artisan-dashboard")} className="mt-3 block text-sm text-[#707070] hover:text-[#F1641E]">
+            Artisan Portal
+          </button>
+          <button onClick={() => go("products")} className="mt-3 block text-sm text-[#707070] hover:text-[#F1641E]">
+            Catalog Studio
+          </button>
+          <button onClick={() => go("admin")} className="mt-3 block text-sm text-[#707070] hover:text-[#F1641E]">
+            Admin Trade Desk
           </button>
         </div>
       </div>
       <div className="border-t border-black/8 px-5 py-5 text-center text-xs text-[#707070]">
-        © {new Date().getFullYear()} Artisan Atlas
+        © {new Date().getFullYear()} GlobalCraft TradeDesk · Indian Craftsmanship, Sourced Globally
       </div>
     </footer>
   );
@@ -550,10 +620,12 @@ export function Footer({ go }: { go: (s: Screen) => void }) {
 
 export function AuthModal({
   open,
+  contextNotice,
   onClose,
   onAuthenticated,
 }: {
   open: boolean;
+  contextNotice?: string | null;
   onClose: () => void;
   onAuthenticated: (user: AuthUser) => void;
 }) {
@@ -623,19 +695,26 @@ export function AuthModal({
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
-              Artisan Atlas Account
+              GlobalCraft TradeDesk
             </p>
             <h2 className="mt-1 font-heading text-2xl font-bold">
-              {mode === "login" ? "Sign in to Artisan Atlas" : "Create an account"}
+              {mode === "login" ? "Sign in to continue" : "Create your account"}
             </h2>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close sign-in dialog"
             className="grid h-9 w-9 place-items-center rounded-full bg-[#F4F4F2]"
           >
             <Icon name="close" size={18} />
           </button>
         </div>
+
+        {contextNotice && (
+          <div className="mt-4 rounded-2xl border border-[#F1641E]/25 bg-[#FFF7F2] px-4 py-3 text-xs font-medium leading-relaxed text-[#9C3B0B]">
+            {contextNotice}
+          </div>
+        )}
 
         <div className="mt-5 rounded-2xl bg-[#F7F1E8] p-3.5">
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#707070]">
@@ -762,7 +841,7 @@ export function AuthModal({
         </form>
 
         <p className="mt-4 text-center text-xs text-[#707070]">
-          {mode === "login" ? "New to Artisan Atlas?" : "Already have an account?"}{" "}
+          {mode === "login" ? "New to GlobalCraft TradeDesk?" : "Already have an account?"}{" "}
           <button
             type="button"
             onClick={() => {

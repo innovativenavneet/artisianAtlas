@@ -377,6 +377,15 @@ export function ProductManagementScreen({
     e.preventDefault();
     setBusy(true);
     setErr(null);
+    const defaultImageByCategory: Record<string, string> = {
+      Furniture: "/assets/products/walnut-console.jpg",
+      "Rugs & Carpets": "/assets/products/bikaner-wool-rug.jpg",
+      Textiles: "/assets/products/chanderi-cushions.jpg",
+      Lighting: "/assets/products/brass-table-lamp.jpg",
+      Ceramics: "/assets/products/ceramic-vessels.jpg",
+      "Wooden Crafts": "/assets/products/rosewood-trays.jpg",
+      "Home Décor": "/assets/products/dhokra-wall-art.jpg",
+    };
     try {
       await api.createProduct({
         category,
@@ -389,7 +398,13 @@ export function ProductManagementScreen({
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean),
-        images: [{ url: "/assets/craft-collection.png", sortOrder: 0, altText: name }],
+        images: [
+          {
+            url: defaultImageByCategory[category] ?? "/assets/products/walnut-console.jpg",
+            sortOrder: 0,
+            altText: name,
+          },
+        ],
       });
       setShowAdd(false);
       setName("");

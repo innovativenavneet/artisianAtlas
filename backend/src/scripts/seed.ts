@@ -192,6 +192,26 @@ export async function seedDatabase(): Promise<void> {
         "Master brass-smiths producing hand-spun table lamps, sconces, and architectural inlays.",
       leadTimeDays: 32,
     },
+    {
+      email: "bikaner@bikanerlooms.test",
+      name: "Raghavendra Singh",
+      businessName: "Bikaner Loom Collective",
+      location: "Bikaner, Rajasthan, India",
+      craftSpecialties: ["Rugs & Carpets", "Hand-Knotted Wool", "Flatweave Dhurries"],
+      description:
+        "Carpet weaving cooperative producing 120-KPSI Bikaner wool lobby rugs and custom runner dimensions.",
+      leadTimeDays: 42,
+    },
+    {
+      email: "saharanpur@saharanpurinlay.test",
+      name: "Tariq Ansari",
+      businessName: "Saharanpur Woodcraft & Metal Atelier",
+      location: "Saharanpur, Uttar Pradesh, India",
+      craftSpecialties: ["Wooden Crafts", "Home Décor", "Seating & Inlay"],
+      description:
+        "Fine woodcraft and metal-relief workshop crafting cane-and-teak seating, rosewood trays, and Dhokra wall reliefs.",
+      leadTimeDays: 30,
+    },
   ];
 
   const artisanProfilesByEmail = new Map<string, typeof artisanProfile>([
@@ -238,6 +258,9 @@ export async function seedDatabase(): Promise<void> {
     const noorProf = artisanProfilesByEmail.get("noor@noortextiles.test") ?? artisanProfile;
     const mittiProf = artisanProfilesByEmail.get("mitti@mittihouse.test") ?? artisanProfile;
     const ishaanProf = artisanProfilesByEmail.get("ishaan@ishaanmetal.test") ?? artisanProfile;
+    const bikanerProf = artisanProfilesByEmail.get("bikaner@bikanerlooms.test") ?? artisanProfile;
+    const saharanpurProf =
+      artisanProfilesByEmail.get("saharanpur@saharanpurinlay.test") ?? artisanProfile;
 
     await ProductModel.insertMany([
       {
@@ -250,11 +273,11 @@ export async function seedDatabase(): Promise<void> {
         currency: "USD",
         minOrderQuantity: 5,
         customizable: true,
-        materials: ["Indian Walnut", "Natural Oil Finish"],
+        materials: ["Indian Walnut", "Natural Tung Oil Finish", "Brushed Brass Pulls"],
         active: true,
         images: [
           {
-            url: "/assets/craft-collection.png",
+            url: "/assets/products/walnut-console.jpg",
             sortOrder: 0,
             altText: "Hand-carved Walnut Console",
           },
@@ -266,37 +289,57 @@ export async function seedDatabase(): Promise<void> {
         name: "Bespoke Sheesham & Brass Dining Table",
         description:
           "Hand-planed Indian rosewood dining table with brushed brass inlay, customizable dimensions up to 320cm.",
-        baseAmountMinor: 185000,
+        baseAmountMinor: 165000,
         currency: "USD",
         minOrderQuantity: 2,
         customizable: true,
-        materials: ["Sheesham Wood", "Brushed Brass"],
+        materials: ["Sheesham Rosewood", "Brushed Solid Brass"],
         active: true,
         images: [
           {
-            url: "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=900",
+            url: "/assets/products/sheesham-dining-table.jpg",
             sortOrder: 0,
-            altText: "Handcrafted solid wood dining table",
+            altText: "Bespoke Sheesham and Brass Dining Table",
           },
         ],
       },
       {
-        artisanProfileId: artisanProfile._id,
+        artisanProfileId: saharanpurProf._id,
+        category: "Furniture",
+        name: "Woven Cane & Solid Teak Lounge Chair",
+        description:
+          "Low-profile lounge armchair combining sculpted solid teak armrests with double-woven natural rattan cane webbing.",
+        baseAmountMinor: 29500,
+        currency: "USD",
+        minOrderQuantity: 6,
+        customizable: true,
+        materials: ["Seasoned Teak Wood", "Natural Rattan Cane Webbing"],
+        active: true,
+        images: [
+          {
+            url: "/assets/products/cane-teak-chair.jpg",
+            sortOrder: 0,
+            altText: "Woven Cane and Solid Teak Lounge Chair",
+          },
+        ],
+      },
+      {
+        artisanProfileId: bikanerProf._id,
         category: "Rugs & Carpets",
         name: "Hand-Knotted Bikaner Wool Lobby Rug",
         description:
           "120-knots-per-square-inch Bikaner wool carpet dyed with botanical indigo and madder root.",
-        baseAmountMinor: 92000,
+        baseAmountMinor: 89000,
         currency: "USD",
         minOrderQuantity: 1,
         customizable: true,
-        materials: ["Bikaner Wool", "Organic Cotton Warp"],
+        materials: ["100% Bikaner Wool", "Organic Cotton Warp"],
         active: true,
         images: [
           {
-            url: "https://images.unsplash.com/photo-1600166898405-da9535204843?w=900",
+            url: "/assets/products/bikaner-wool-rug.jpg",
             sortOrder: 0,
-            altText: "Hand-knotted wool carpet",
+            altText: "Hand-knotted Bikaner wool lobby rug",
           },
         ],
       },
@@ -314,7 +357,7 @@ export async function seedDatabase(): Promise<void> {
         active: true,
         images: [
           {
-            url: "/assets/craft-collection.png",
+            url: "/assets/products/chanderi-cushions.jpg",
             sortOrder: 0,
             altText: "Chanderi Floral Cushions",
           },
@@ -334,7 +377,7 @@ export async function seedDatabase(): Promise<void> {
         active: true,
         images: [
           {
-            url: "/assets/craft-collection.png",
+            url: "/assets/products/ceramic-vessels.jpg",
             sortOrder: 0,
             altText: "Sculpted Ceramic Vessels",
           },
@@ -350,13 +393,73 @@ export async function seedDatabase(): Promise<void> {
         currency: "USD",
         minOrderQuantity: 10,
         customizable: true,
-        materials: ["Solid Brass", "Hand-turned Wood Base"],
+        materials: ["Spun Solid Brass", "Woven Linen Shade"],
         active: true,
         images: [
           {
-            url: "/assets/craft-collection.png",
+            url: "/assets/products/brass-table-lamp.jpg",
             sortOrder: 0,
             altText: "Antique Brass Table Lamp",
+          },
+        ],
+      },
+      {
+        artisanProfileId: ishaanProf._id,
+        category: "Lighting",
+        name: "Braided Rattan & Aged Brass Pendant",
+        description:
+          "Sculptural dome pendant pairing hand-braided natural cane louvers with aged solid brass canopies.",
+        baseAmountMinor: 11800,
+        currency: "USD",
+        minOrderQuantity: 8,
+        customizable: true,
+        materials: ["Natural Braided Rattan", "Aged Brass Canopy"],
+        active: true,
+        images: [
+          {
+            url: "/assets/products/rattan-brass-pendant.jpg",
+            sortOrder: 0,
+            altText: "Braided Rattan and Aged Brass Pendant",
+          },
+        ],
+      },
+      {
+        artisanProfileId: saharanpurProf._id,
+        category: "Wooden Crafts",
+        name: "Carved Rosewood & Brass Valet Trays",
+        description:
+          "Pair of carved Indian rosewood hospitality serving and valet trays inlaid with fine flush brass lines.",
+        baseAmountMinor: 3800,
+        currency: "USD",
+        minOrderQuantity: 15,
+        customizable: true,
+        materials: ["Indian Rosewood", "Fine Brass Wire Inlay"],
+        active: true,
+        images: [
+          {
+            url: "/assets/products/rosewood-trays.jpg",
+            sortOrder: 0,
+            altText: "Carved Rosewood and Brass Valet Trays",
+          },
+        ],
+      },
+      {
+        artisanProfileId: saharanpurProf._id,
+        category: "Home Décor",
+        name: "Hammered Brass & Dhokra Wall Relief",
+        description:
+          "Gallery-grade wall relief handcrafted from hammered bronze-toned brass with traditional coiled textures.",
+        baseAmountMinor: 24000,
+        currency: "USD",
+        minOrderQuantity: 4,
+        customizable: true,
+        materials: ["Hammered Solid Brass", "Lost-Wax Cast Accents"],
+        active: true,
+        images: [
+          {
+            url: "/assets/products/dhokra-wall-art.jpg",
+            sortOrder: 0,
+            altText: "Hammered Brass and Dhokra Wall Relief",
           },
         ],
       },

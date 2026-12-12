@@ -1,10 +1,12 @@
 export type Screen =
   | "home"
   | "marketplace"
+  | "stories"
   | "product"
   | "artisans"
   | "artisan"
   | "sourcing"
+  | "sourcing-guide"
   | "assistant"
   | "buyer"
   | "quote"
@@ -52,6 +54,14 @@ export interface ArtisanProfile {
   verificationStatus: "PENDING" | "VERIFIED" | "REJECTED";
   leadTimeDays: number;
   createdAt?: string;
+  // Extended rich directory metadata (illustrative / sample or workshop-supplied)
+  imageUrl?: string;
+  shortStory?: string;
+  materialsAndTechniques?: string[];
+  productExamples?: string[];
+  b2bCapabilities?: string[];
+  monthlyCapacity?: string;
+  isSample?: boolean;
 }
 
 export interface ProductImage {
@@ -77,6 +87,7 @@ export interface Product {
   name: string;
   description: string;
   baseAmountMinor: number;
+  maxAmountMinor?: number;
   currency: string;
   minOrderQuantity: number;
   customizable: boolean;
@@ -85,6 +96,47 @@ export interface Product {
   images: ProductImage[];
   createdAt?: string;
   updatedAt?: string;
+  // Extended catalog metadata
+  dimensions?: string;
+  customizationOptions?: string[];
+  leadTimeDays?: number;
+  origin?: string;
+  techniques?: string;
+  storyExcerpt?: string;
+  isSample?: boolean;
+}
+
+export interface StoryObject {
+  id: string;
+  productId: string;
+  title: string;
+  category: string;
+  originRegion: string;
+  imageUrl: string;
+  materialsAndTechniques: string[];
+  dimensions: string;
+  shortStory: string;
+  makingProcess: string[];
+  artisanName: string;
+  artisanId: string;
+  indicativePriceRange: string;
+  leadTimeDays: number;
+  isSample: boolean;
+}
+
+export interface StructuredSourcingBrief {
+  title: string;
+  productType: string;
+  designStyle: string;
+  dimensions: string;
+  materialPreferences: string;
+  quantity: number;
+  targetUnitBudgetUsd: number;
+  currency: string;
+  destinationCountry: string;
+  customizationRequirements: string;
+  targetTimeline: string;
+  description: string;
 }
 
 export interface SourcingRequestFile {
