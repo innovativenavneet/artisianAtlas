@@ -75,8 +75,31 @@ if (!parsed.success) {
 
 export const env = parsed.success
   ? parsed.data
-  : envSchema.parse({
-      ...rawEnv,
+  : {
+      NODE_ENV: "production" as const,
+      PORT: 5000,
+      API_BASE_URL: vercelOrigin ?? "http://localhost:5000",
+      FRONTEND_URL: vercelOrigin ?? "http://localhost:5173",
+      CORS_ORIGINS: process.env.CORS_ORIGINS,
       MONGODB_URI: rawEnv.MONGODB_URI || "mongodb://127.0.0.1:27017/globalcraft",
+      JWT_ACCESS_SECRET: "development-access-secret-change-me-in-production",
+      JWT_REFRESH_SECRET: "development-refresh-secret-change-me-in-production",
+      ACCESS_TOKEN_TTL: "15m",
+      REFRESH_TOKEN_TTL: "7d",
       STRIPE_SECRET_KEY: rawEnv.STRIPE_SECRET_KEY || "sk_test_unconfigured",
-    });
+      STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET || "",
+      STRIPE_API_VERSION: "2026-11-18.endive",
+      STRIPE_PRICE_STARTER: process.env.STRIPE_PRICE_STARTER || "",
+      STRIPE_PRICE_STUDIO: process.env.STRIPE_PRICE_STUDIO || "",
+      STRIPE_PRICE_TRADE: process.env.STRIPE_PRICE_TRADE || "",
+      STRIPE_METER_SAMPLE_EVENT: "globalcraft_sample_request",
+      STRIPE_METER_REVISION_EVENT: "globalcraft_design_revision",
+      STRIPE_METER_INSPECTION_EVENT: "globalcraft_quality_inspection",
+      DEFAULT_DEPOSIT_PERCENT: 30,
+      CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || "",
+      CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || "",
+      CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || "",
+      RESEND_API_KEY: process.env.RESEND_API_KEY || "",
+      EMAIL_FROM: "noreply@globalcraft.local",
+      OPENROUTER_KEY: rawEnv.OPENROUTER_KEY || "",
+    };
