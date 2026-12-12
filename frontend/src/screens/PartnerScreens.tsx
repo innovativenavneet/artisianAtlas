@@ -166,7 +166,7 @@ export function ArtisanDashboardScreen({
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          ["Assigned requests", String(requests.length).padStart(2, "0"), "From TradeDesk"],
+          ["Assigned requests", String(requests.length).padStart(2, "0"), "From Artisan Atlas"],
           ["Active orders", String(orders.length).padStart(2, "0"), "In pipeline"],
           [
             "In production",
@@ -694,7 +694,7 @@ export function AdminOverviewScreen({
         amountMinor: 5000,
         currency: "USD",
         category: "promotional",
-        name: "TradeDesk Onboarding Credit ($50)",
+        name: "Artisan Atlas Onboarding Credit ($50)",
       });
       setMsg("Granted $50 metered billing credit.");
     } catch (e) {
@@ -706,7 +706,7 @@ export function AdminOverviewScreen({
     setErr(null);
     try {
       const res = await api.createTestClock(
-        "GlobalCraft Demo Clock",
+        "Artisan Atlas Demo Clock",
         "STUDIO",
         "testclock@globalcraft.test",
       );

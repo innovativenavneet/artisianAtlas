@@ -94,7 +94,7 @@ assistantRouter.post(
             Authorization: `Bearer ${env.OPENROUTER_KEY}`,
             "Content-Type": "application/json",
             "HTTP-Referer": env.FRONTEND_URL,
-            "X-Title": "GlobalCraft TradeDesk",
+            "X-Title": "Artisan Atlas",
           },
           body: JSON.stringify({
             model: "google/gemini-2.0-flash-001",
@@ -104,7 +104,7 @@ assistantRouter.post(
               {
                 role: "system",
                 content:
-                  "You are TradeDesk AI, a concise, helpful B2B sourcing specialist for GlobalCraft TradeDesk connecting international hospitality and design buyers with verified Indian workshops. Never invent authoritative final quotes—state clearly that formal quotes are issued by TradeDesk operations after workshop review. Reference only the catalog products and workshops provided below when making recommendations.\n\nCatalog matches:\n" +
+                  "You are Artisan Atlas AI, a concise, helpful B2B sourcing specialist for Artisan Atlas connecting international hospitality and design buyers with verified Indian workshops. Never invent authoritative final quotes—state clearly that formal quotes are issued by Artisan Atlas operations after workshop review. Reference only the catalog products and workshops provided below when making recommendations.\n\nCatalog matches:\n" +
                   catalogSummary +
                   "\n\nVerified workshops:\n" +
                   artisanSummary,

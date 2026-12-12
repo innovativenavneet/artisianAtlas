@@ -345,7 +345,7 @@ export function Header({
             <Icon name="spark" size={18} />
           </span>
           <span className="font-heading text-[19px] font-extrabold tracking-[-.04em]">
-            GlobalCraft <span className="text-[#F1641E]">TradeDesk</span>
+            Artisan <span className="text-[#F1641E]">Atlas</span>
           </span>
         </button>
 
@@ -498,7 +498,7 @@ export function Footer({ go }: { go: (s: Screen) => void }) {
       <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-10">
         <div>
           <div className="font-heading text-xl font-extrabold">
-            GlobalCraft <span className="text-[#F1641E]">TradeDesk</span>
+            Artisan <span className="text-[#F1641E]">Atlas</span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#707070]">
             Exceptional Indian craftsmanship, professionally sourced for international buyers and hospitality studios.
@@ -542,7 +542,7 @@ export function Footer({ go }: { go: (s: Screen) => void }) {
         </div>
       </div>
       <div className="border-t border-black/8 px-5 py-5 text-center text-xs text-[#707070]">
-        © {new Date().getFullYear()} GlobalCraft TradeDesk · Artisan Atlas Platform
+        © {new Date().getFullYear()} Artisan Atlas
       </div>
     </footer>
   );
@@ -623,10 +623,10 @@ export function AuthModal({
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
-              GlobalCraft Account
+              Artisan Atlas Account
             </p>
             <h2 className="mt-1 font-heading text-2xl font-bold">
-              {mode === "login" ? "Sign in to TradeDesk" : "Create an account"}
+              {mode === "login" ? "Sign in to Artisan Atlas" : "Create an account"}
             </h2>
           </div>
           <button
@@ -762,7 +762,7 @@ export function AuthModal({
         </form>
 
         <p className="mt-4 text-center text-xs text-[#707070]">
-          {mode === "login" ? "New to GlobalCraft?" : "Already have an account?"}{" "}
+          {mode === "login" ? "New to Artisan Atlas?" : "Already have an account?"}{" "}
           <button
             type="button"
             onClick={() => {

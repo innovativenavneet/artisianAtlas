@@ -708,7 +708,7 @@ export function QuoteScreen({
   const artisanName =
     quote.assignedArtisanId && typeof quote.assignedArtisanId === "object"
       ? quote.assignedArtisanId.businessName
-      : "Verified GlobalCraft Workshop";
+      : "Verified Artisan Atlas Workshop";
 
   async function handleAccept() {
     if (!quote) return;
@@ -923,7 +923,7 @@ export function DepositScreen({
                     </span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[#5c5852]">
-                    GlobalCraft TradeDesk never handles or stores raw card numbers or CVCs. You will be redirected to Stripe&apos;s hosted checkout page to authorize the manufacturing deposit.
+                    Artisan Atlas never handles or stores raw card numbers or CVCs. You will be redirected to Stripe&apos;s hosted checkout page to authorize the manufacturing deposit.
                   </p>
                 </div>
 
@@ -964,7 +964,7 @@ export function DepositScreen({
                   <span>{formatMoney(order.amountPaidMinor, order.currency)}</span>
                 </div>
                 <div className="mt-3 flex justify-between">
-                  <span>TradeDesk assurance</span>
+                  <span>Artisan Atlas assurance</span>
                   <span>Included</span>
                 </div>
               </div>
@@ -1533,7 +1533,7 @@ export function ShipmentScreen({
               <div className="py-8 text-center">
                 <p className="font-heading text-xl font-bold">Awaiting dispatch</p>
                 <p className="mt-2 text-sm text-[#707070]">
-                  Shipment tracking appears here once the full order balance is paid and TradeDesk dispatches the consignment.
+                  Shipment tracking appears here once the full order balance is paid and Artisan Atlas dispatches the consignment.
                 </p>
               </div>
             )}

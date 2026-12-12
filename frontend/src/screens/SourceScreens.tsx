@@ -379,7 +379,7 @@ export function AssistantScreen({
     {
       role: "assistant",
       content:
-        "I found strong workshop matches in our verified Indian catalog. Jaipur Heritage Woodworks & Looms can produce custom solid wood consoles and bedside pieces with 6–7 week lead times. Remember that final commercial pricing requires a TradeDesk-approved quote.",
+        "I found strong workshop matches in our verified Indian catalog. Jaipur Heritage Woodworks & Looms can produce custom solid wood consoles and bedside pieces with 6–7 week lead times. Remember that final commercial pricing requires an Artisan Atlas-approved quote.",
       products: products.slice(0, 2),
       suggestedBrief: {
         title: "20-room boutique hotel carved walnut bedside tables",
@@ -417,7 +417,7 @@ export function AssistantScreen({
         {
           role: "assistant",
           content:
-            "I could not reach the live TradeDesk AI service right now, but you can still convert your prompt directly into a custom sourcing brief.",
+            "I could not reach the live Artisan Atlas AI service right now, but you can still convert your prompt directly into a custom sourcing brief.",
           products: products.slice(0, 2),
           suggestedBrief: {
             title: trimmed.slice(0, 80),
@@ -440,7 +440,7 @@ export function AssistantScreen({
           </span>
           <div>
             <p className="font-heading font-bold">Sourcing Assistant</p>
-            <p className="text-xs text-[#707070]">Powered by TradeDesk AI</p>
+            <p className="text-xs text-[#707070]">Powered by Artisan Atlas AI</p>
           </div>
         </div>
         <button
@@ -490,7 +490,7 @@ export function AssistantScreen({
             ) : (
               <div key={idx} className="max-w-3xl">
                 <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#F1641E]">
-                  <Icon name="spark" size={17} /> TradeDesk AI
+                  <Icon name="spark" size={17} /> Artisan Atlas AI
                 </div>
                 <p className="leading-relaxed text-[#333]">{turn.content}</p>
                 {turn.products && turn.products.length > 0 && (
@@ -526,7 +526,7 @@ export function AssistantScreen({
           )}
           {loading && (
             <div className="text-sm font-semibold text-[#707070]">
-              TradeDesk AI is matching verified workshops...
+              Artisan Atlas AI is matching verified workshops...
             </div>
           )}
         </div>

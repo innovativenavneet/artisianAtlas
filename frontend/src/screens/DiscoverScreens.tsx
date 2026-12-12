@@ -126,7 +126,7 @@ export function HomeScreen({
           />
           {products.length === 0 ? (
             <div className="rounded-2xl bg-[#F7F1E8] p-8 text-center text-sm text-[#707070]">
-              Loading curated catalog from GlobalCraft workshops...
+              Loading curated catalog from Artisan Atlas workshops...
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
@@ -505,7 +505,7 @@ export function ProductDetailScreen({
             Request a custom quote
           </Button>
           <p className="mt-3 text-center text-xs text-[#707070]">
-            No payment required · Formal quote approved by TradeDesk
+            No payment required · Formal quote approved by Artisan Atlas
           </p>
         </div>
       </div>
