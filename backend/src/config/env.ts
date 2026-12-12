@@ -62,8 +62,21 @@ const envSchema = z.object({
 
 const parsed = envSchema.safeParse(rawEnv);
 
+export let envConfigError: string | null = null;
+
 if (!parsed.success) {
-  throw new Error(`Invalid environment configuration: ${z.prettifyError(parsed.error)}`);
+  const pretty = z.prettifyError(parsed.error);
+  if (process.env.VERCEL) {
+    envConfigError = `Invalid environment configuration on Vercel: ${pretty}`;
+  } else {
+    throw new Error(`Invalid environment configuration: ${pretty}`);
+  }
 }
 
-export const env = parsed.data;
+export const env = parsed.success
+  ? parsed.data
+  : envSchema.parse({
+      ...rawEnv,
+      MONGODB_URI: rawEnv.MONGODB_URI || "mongodb://127.0.0.1:27017/globalcraft",
+      STRIPE_SECRET_KEY: rawEnv.STRIPE_SECRET_KEY || "sk_test_unconfigured",
+    });

@@ -151,6 +151,14 @@ async function request<T>(
     );
   }
 
+  if (!payload || typeof payload !== "object" || !("data" in payload)) {
+    throw new ApiError(
+      res.status,
+      "INVALID_RESPONSE",
+      "Unexpected response from API server (expected JSON).",
+    );
+  }
+
   return {
     data: payload.data as T,
     meta: payload.meta ?? {},
