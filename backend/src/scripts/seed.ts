@@ -439,7 +439,8 @@ export async function seedDatabase(): Promise<void> {
 }
 
 const isDirectRun =
-  process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/"));
+  Boolean(process.argv[1]) &&
+  process.argv[1]!.replace(/\\/g, "/").endsWith("src/scripts/seed.ts");
 
 if (isDirectRun) {
   connectDatabase()

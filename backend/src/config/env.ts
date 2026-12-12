@@ -1,10 +1,9 @@
 import { config } from "dotenv";
-import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { z } from "zod";
 
-config({
-  path: fileURLToPath(new URL("../../../.env", import.meta.url)),
-});
+config({ path: path.resolve(process.cwd(), ".env") });
+config({ path: path.resolve(process.cwd(), "../.env") });
 
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 const vercelOrigin = vercelHost ? `https://${vercelHost}` : undefined;

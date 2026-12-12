@@ -109,7 +109,8 @@ export async function setupStripeCatalog(): Promise<void> {
 }
 
 const isDirectRun =
-  process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/"));
+  Boolean(process.argv[1]) &&
+  process.argv[1]!.replace(/\\/g, "/").endsWith("src/scripts/stripe-setup.ts");
 
 if (isDirectRun) {
   connectDatabase()

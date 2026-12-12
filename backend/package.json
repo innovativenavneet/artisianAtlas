@@ -1,7 +1,6 @@
 {
   "name": "@artisan-atlas/backend",
   "private": true,
-  "type": "module",
   "main": "dist/app.js",
   "engines": {
     "node": "22.x"

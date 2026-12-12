@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { env } from "./env.ts";
 import { logger } from "./logger.ts";
 
@@ -25,7 +24,7 @@ export interface StorageAdapter {
 
 const UPLOAD_DIR = process.env.VERCEL
   ? "/tmp/uploads"
-  : fileURLToPath(new URL("../../uploads", import.meta.url));
+  : path.resolve(process.cwd(), "uploads");
 
 class LocalStorageAdapter implements StorageAdapter {
   async saveFile(input: {
