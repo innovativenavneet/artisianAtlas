@@ -23,7 +23,9 @@ export interface StorageAdapter {
   }): Promise<StoredFile>;
 }
 
-const UPLOAD_DIR = fileURLToPath(new URL("../../uploads", import.meta.url));
+const UPLOAD_DIR = process.env.VERCEL
+  ? "/tmp/uploads"
+  : fileURLToPath(new URL("../../uploads", import.meta.url));
 
 class LocalStorageAdapter implements StorageAdapter {
   async saveFile(input: {

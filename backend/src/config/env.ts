@@ -6,8 +6,13 @@ config({
   path: fileURLToPath(new URL("../../../.env", import.meta.url)),
 });
 
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+const vercelOrigin = vercelHost ? `https://${vercelHost}` : undefined;
+
 const rawEnv = {
   ...process.env,
+  API_BASE_URL: process.env.API_BASE_URL || vercelOrigin,
+  FRONTEND_URL: process.env.FRONTEND_URL || vercelOrigin,
   MONGODB_URI: process.env.MONGODB_URI || process.env.MONGODB_KEY || process.env.DATABASE_URL,
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || process.env.STRIPE_KEY,
   OPENROUTER_KEY: process.env.OPENROUTER_KEY || process.env.OPENAI_API_KEY,
