@@ -60,8 +60,8 @@ export function ArtisanDashboardScreen({
 
   if (!user || (user.role !== "ARTISAN" && user.role !== "ADMIN")) {
     return (
-      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-5 py-12">
-        <div className="max-w-md rounded-[24px] bg-white p-8 text-center shadow-sm">
+      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-4 py-10 sm:px-5 sm:py-12">
+        <div className="w-full max-w-md rounded-[24px] bg-white p-6 text-center shadow-sm sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
             Artisan Portal
           </p>
@@ -185,8 +185,8 @@ export function ArtisanDashboardScreen({
 
       {tab !== "Orders" && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_.8fr]">
-          <div className="rounded-2xl bg-white p-5">
-            <div className="flex justify-between">
+          <div className="min-w-0 rounded-2xl bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-xl font-bold">Assigned requests</h2>
               <button onClick={() => go("products")} className="text-sm font-bold text-[#F1641E]">
                 Manage catalog →
@@ -199,18 +199,20 @@ export function ArtisanDashboardScreen({
                 requests.map((r) => (
                   <div
                     key={r._id}
-                    className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl border border-black/7 p-4 sm:grid-cols-[1fr_.4fr_.4fr]"
+                    className="flex flex-col gap-2 rounded-xl border border-black/7 p-4 sm:grid sm:grid-cols-[1fr_.4fr_.4fr] sm:items-center"
                   >
                     <strong className="text-sm">{r.title}</strong>
-                    <span className="text-sm text-[#707070]">{r.quantity} pcs</span>
-                    <StatusPill status={r.status} />
+                    <div className="flex items-center justify-between gap-2 sm:contents">
+                      <span className="text-sm text-[#707070]">{r.quantity} pcs</span>
+                      <StatusPill status={r.status} />
+                    </div>
                   </div>
                 ))
               )}
             </div>
           </div>
 
-          <aside className="rounded-2xl bg-white p-5">
+          <aside className="min-w-0 rounded-2xl bg-white p-4 sm:p-5">
             <h2 className="font-heading text-xl font-bold">Assigned orders</h2>
             <div className="mt-4 space-y-3">
               {orders.length === 0 ? (
@@ -218,7 +220,7 @@ export function ArtisanDashboardScreen({
               ) : (
                 orders.map((o) => (
                   <div key={o._id} className="rounded-xl border border-black/8 p-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <strong className="text-sm">{o.orderNumber}</strong>
                       <StatusPill status={o.status} />
                     </div>
@@ -250,8 +252,8 @@ export function ArtisanDashboardScreen({
 
       {tab === "Orders" && selectedOrder && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
-          <div className="rounded-2xl bg-white p-6">
-            <div className="flex items-center justify-between">
+          <div className="min-w-0 rounded-2xl bg-white p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-heading text-xl font-bold">
                   {selectedOrder.orderNumber} · Milestones
@@ -260,7 +262,7 @@ export function ArtisanDashboardScreen({
                   Current status: {selectedOrder.status}
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   secondary
                   onClick={() => handleStatus(selectedOrder._id, "IN_PRODUCTION")}
@@ -281,7 +283,7 @@ export function ArtisanDashboardScreen({
             <div className="mt-5 space-y-3">
               {(selectedOrder.milestones ?? []).map((m) => (
                 <div key={m._id} className="rounded-xl border border-black/8 p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong className="text-sm">{m.title}</strong>
                     <StatusPill status={m.status} />
                   </div>
@@ -351,8 +353,8 @@ export function ProductManagementScreen({
 
   if (!user || (user.role !== "ARTISAN" && user.role !== "ADMIN")) {
     return (
-      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-5 py-12">
-        <div className="max-w-md rounded-[24px] bg-white p-8 text-center">
+      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-4 py-10 sm:px-5 sm:py-12">
+        <div className="w-full max-w-md rounded-[24px] bg-white p-6 text-center sm:p-8">
           <h2 className="font-heading text-2xl font-bold">Artisan or Admin access required</h2>
           <Button onClick={onOpenAuth} className="mt-5">
             Sign in / Switch account
@@ -437,8 +439,8 @@ export function ProductManagementScreen({
       }}
       user={user}
     >
-      <div className="mb-6 flex flex-wrap justify-between gap-3">
-        <div className="flex gap-2">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
           {[
             ["all", `All ${scoped.length}`],
             ["live", `Published ${scoped.filter((p) => p.active).length}`],
@@ -533,16 +535,21 @@ export function ProductManagementScreen({
               key={p._id}
               className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-black/7 p-4 md:grid-cols-[1.5fr_.6fr_.6fr_.6fr_auto]"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <img
                   src={visual.src}
                   alt={p.name}
-                  className="h-14 w-16 rounded-lg object-cover"
+                  className="h-14 w-16 shrink-0 rounded-lg object-cover"
                   style={{ objectPosition: visual.objectPosition }}
                 />
-                <div>
-                  <strong className="text-sm">{p.name}</strong>
+                <div className="min-w-0">
+                  <strong className="block truncate text-sm">{p.name}</strong>
                   <p className="text-xs text-[#707070]">{p.category}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#5c5852] md:hidden">
+                    <span>{formatMoney(p.baseAmountMinor, p.currency)}</span>
+                    <span>· MOQ {p.minOrderQuantity}</span>
+                    <StatusPill status={p.active ? "LIVE" : "INACTIVE"} />
+                  </div>
                 </div>
               </div>
               <span className="hidden text-sm font-semibold md:block">
@@ -616,8 +623,8 @@ export function AdminOverviewScreen({
 
   if (!user || user.role !== "ADMIN") {
     return (
-      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-5 py-12">
-        <div className="max-w-md rounded-[24px] bg-white p-8 text-center shadow-sm">
+      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-4 py-10 sm:px-5 sm:py-12">
+        <div className="w-full max-w-md rounded-[24px] bg-white p-6 text-center shadow-sm sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
             Admin Trade Desk
           </p>
@@ -784,8 +791,8 @@ export function AdminOverviewScreen({
 
       {tab === "Overview" && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.3fr_.7fr]">
-          <div className="rounded-2xl bg-white p-5">
-            <div className="flex justify-between">
+          <div className="min-w-0 rounded-2xl bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-xl font-bold">Recent orders</h2>
               <button onClick={() => go("products")} className="text-sm font-bold text-[#F1641E]">
                 Catalog studio →
@@ -795,11 +802,13 @@ export function AdminOverviewScreen({
               {orders.slice(0, 6).map((o) => (
                 <div
                   key={o._id}
-                  className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl border border-black/7 p-4 sm:grid-cols-[1fr_.5fr_.5fr]"
+                  className="flex flex-col gap-2 rounded-xl border border-black/7 p-4 sm:grid sm:grid-cols-[1fr_.5fr_.5fr] sm:items-center"
                 >
                   <strong className="text-sm">{o.orderNumber}</strong>
-                  <span className="text-sm font-semibold">{formatMoney(o.totalMinor, o.currency)}</span>
-                  <StatusPill status={o.status} />
+                  <div className="flex items-center justify-between gap-2 sm:contents">
+                    <span className="text-sm font-semibold">{formatMoney(o.totalMinor, o.currency)}</span>
+                    <StatusPill status={o.status} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -926,7 +935,7 @@ export function AdminOverviewScreen({
               {companies.map((c) => (
                 <div
                   key={c._id}
-                  className="flex items-center justify-between rounded-xl border border-black/8 p-3.5"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/8 p-3.5"
                 >
                   <div>
                     <p className="text-sm font-bold">{c.name}</p>
@@ -963,7 +972,7 @@ export function AdminOverviewScreen({
             {auditLogs.map((log) => (
               <div
                 key={log._id}
-                className="flex flex-wrap items-center justify-between rounded-xl bg-[#F7F1E8] px-4 py-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F7F1E8] px-4 py-3 text-xs"
               >
                 <span>
                   <strong>{log.action}</strong> · {log.entityType} ({log.entityId.slice(-6)})

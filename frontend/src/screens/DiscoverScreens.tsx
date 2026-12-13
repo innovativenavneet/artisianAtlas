@@ -50,33 +50,33 @@ export function HomeScreen({
   return (
     <main>
       {/* Hero */}
-      <section className="mx-auto max-w-[1440px] px-4 pt-4 lg:px-8">
-        <div className="relative min-h-[610px] overflow-hidden rounded-[28px] bg-[#F7F1E8]">
+      <section className="mx-auto max-w-[1440px] px-3.5 pt-3 sm:px-4 sm:pt-4 lg:px-8">
+        <div className="relative min-h-[460px] overflow-hidden rounded-[22px] bg-[#F7F1E8] sm:min-h-[540px] sm:rounded-[28px] lg:min-h-[610px]">
           <img
             src="/assets/artisan-hero.png"
             alt="Indian artisan carving a wooden piece in a sunlit workshop"
-            className="absolute inset-0 h-full w-full object-cover object-[65%_center]"
+            className="absolute inset-0 h-full w-full object-cover object-[70%_center] sm:object-[65%_center]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FFF9EF] via-[#FFF9EF]/88 to-transparent" />
-          <div className="relative z-10 flex min-h-[610px] max-w-[710px] flex-col justify-center px-7 py-16 md:px-16">
-            <span className="mb-5 w-fit rounded-full border border-[#F1641E]/25 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[.18em] text-[#C94C0D] backdrop-blur">
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FFF9EF]/95 via-[#FFF9EF]/88 to-[#FFF9EF]/45 sm:to-transparent" />
+          <div className="relative z-10 flex min-h-[460px] max-w-[710px] flex-col justify-center px-5 py-10 sm:min-h-[540px] sm:px-8 sm:py-14 md:px-16 lg:min-h-[610px]">
+            <span className="mb-4 w-fit rounded-full border border-[#F1641E]/25 bg-white/85 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[.15em] text-[#C94C0D] backdrop-blur sm:mb-5 sm:px-4 sm:py-2 sm:text-xs sm:tracking-[.18em]">
               Artisan Atlas · Crafted in India
             </span>
-            <h1 className="font-heading text-4xl font-extrabold leading-[1.02] tracking-[-.05em] md:text-6xl lg:text-7xl">
+            <h1 className="font-heading text-[32px] font-extrabold leading-[1.04] tracking-[-.04em] sm:text-5xl lg:text-7xl">
               Discover Exceptional Indian Craftsmanship
             </h1>
-            <p className="mt-5 max-w-[580px] text-base leading-relaxed text-[#4f4b47] md:text-lg">
+            <p className="mt-4 max-w-[580px] text-sm leading-relaxed text-[#4f4b47] sm:mt-5 sm:text-base md:text-lg">
               Source handcrafted furniture, rugs, lighting, ceramics, and bespoke architectural décor directly from Indian craft workshops with guided AI sourcing.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button onClick={() => go("marketplace")}>
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
+              <Button onClick={() => go("marketplace")} className="w-full sm:w-auto">
                 Explore the Craft <Icon name="arrow" size={17} />
               </Button>
-              <Button secondary onClick={() => go("sourcing")}>
+              <Button secondary onClick={() => go("sourcing")} className="w-full sm:w-auto">
                 Start Custom Sourcing
               </Button>
             </div>
-            <div className="mt-9 flex flex-wrap gap-6 text-xs font-semibold text-[#5c5852]">
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#5c5852] sm:mt-9 sm:gap-6">
               <span>✓ AI-guided B2B brief intake</span>
               <span>✓ Milestone production photos</span>
               <span>✓ Stripe-protected deposits</span>
@@ -86,7 +86,7 @@ export function HomeScreen({
       </section>
 
       {/* Explore by Craft */}
-      <section className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10">
+      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-5 sm:py-16 lg:px-10">
         <SectionTitle
           eyebrow="Explore by craft"
           title="Made by hands. Built for global spaces."
@@ -96,7 +96,7 @@ export function HomeScreen({
             go("marketplace");
           }}
         />
-        <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-3.5 md:grid-cols-4">
           {HOME_CRAFT_CARDS.map((c) => (
             <button
               key={c.label}
@@ -108,30 +108,30 @@ export function HomeScreen({
                   go("marketplace");
                 }
               }}
-              className={`group flex min-h-32 flex-col justify-between rounded-[22px] p-5 text-left transition hover:-translate-y-1 ${c.tone}`}
+              className={`group flex min-h-28 min-w-0 flex-col justify-between rounded-[20px] p-4 text-left transition hover:-translate-y-1 sm:min-h-32 sm:rounded-[22px] sm:p-5 ${c.tone}`}
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="font-heading text-lg font-bold text-[#222]">{c.label}</span>
+                <span className="min-w-0 font-heading text-base font-bold text-[#222] sm:text-lg">{c.label}</span>
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/80 transition group-hover:bg-[#F1641E] group-hover:text-white">
                   <Icon name="arrow" size={15} />
                 </span>
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-[#4f4b47]">{c.subtitle}</p>
+              <p className="mt-2.5 text-xs leading-relaxed text-[#4f4b47] sm:mt-3">{c.subtitle}</p>
             </button>
           ))}
         </div>
       </section>
 
       {/* Objects with Story Preview */}
-      <section className="bg-white py-16">
-        <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
+      <section className="bg-white py-12 sm:py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-5 lg:px-10">
           <SectionTitle
             eyebrow="Curated craft narratives"
             title="Objects with a story"
             action="Read all stories"
             onAction={() => go("stories")}
           />
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
             {products.slice(0, 4).map((p, idx) => (
               <ProductCard
                 key={p._id}
@@ -143,8 +143,8 @@ export function HomeScreen({
               />
             ))}
           </div>
-          <div className="mt-8 flex justify-center sm:hidden">
-            <Button secondary onClick={() => go("stories")}>
+          <div className="mt-7 flex justify-center sm:hidden">
+            <Button secondary onClick={() => go("stories")} className="w-full">
               Read Objects with Story
             </Button>
           </div>
@@ -152,21 +152,21 @@ export function HomeScreen({
       </section>
 
       {/* Meet Our Artisan Partners Preview */}
-      <section className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10">
+      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-5 sm:py-16 lg:px-10">
         <SectionTitle
           eyebrow="The makers behind the craft"
           title="Meet our artisan partners"
           action="Explore all workshops"
           onAction={() => go("artisans")}
         />
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-5 sm:gap-6 md:grid-cols-3">
           {artisans.slice(0, 3).map((a) => (
             <button
               key={a._id}
               onClick={() => onSelectArtisan(a)}
-              className="group overflow-hidden rounded-[22px] border border-black/8 bg-white text-left shadow-[0_10px_35px_rgba(40,30,20,.05)] transition hover:-translate-y-0.5"
+              className="group w-full min-w-0 overflow-hidden rounded-[22px] border border-black/8 bg-white text-left shadow-[0_10px_35px_rgba(40,30,20,.05)] transition hover:-translate-y-0.5"
             >
-              <div className="relative h-60 overflow-hidden bg-[#F7F1E8]">
+              <div className="relative h-52 overflow-hidden bg-[#F7F1E8] sm:h-60">
                 <img
                   src={a.imageUrl || "/assets/artisans/woodwork-workshop.png"}
                   alt={`${a.businessName} workshop`}
@@ -183,10 +183,12 @@ export function HomeScreen({
               </div>
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-heading text-xl font-bold text-[#222] group-hover:text-[#F1641E]">
+                  <h3 className="min-w-0 font-heading text-lg font-bold text-[#222] group-hover:text-[#F1641E] sm:text-xl">
                     {a.businessName}
                   </h3>
-                  <Icon name="arrow" size={18} />
+                  <span className="shrink-0">
+                    <Icon name="arrow" size={18} />
+                  </span>
                 </div>
                 <p className="mt-1.5 text-sm text-[#707070]">
                   {a.craftSpecialties.slice(0, 2).join(" · ") || "Heritage Craft"} · {a.location}
@@ -204,14 +206,14 @@ export function HomeScreen({
       </section>
 
       {/* How Artisan Atlas Works */}
-      <section className="mx-auto max-w-[1440px] px-5 pb-14 lg:px-10">
-        <div className="rounded-[28px] border border-black/7 bg-[#FFF9F1] p-7 md:p-11">
+      <section className="mx-auto max-w-[1440px] px-4 pb-10 sm:px-5 sm:pb-14 lg:px-10">
+        <div className="rounded-[22px] border border-black/7 bg-[#FFF9F1] p-5 sm:rounded-[28px] sm:p-7 md:p-11">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
                 How B2B sourcing works
               </p>
-              <h2 className="mt-2 font-heading text-3xl font-bold tracking-[-.04em]">
+              <h2 className="mt-2 font-heading text-2xl font-bold tracking-[-.04em] sm:text-3xl">
                 Structured sourcing from first idea to delivery
               </h2>
             </div>
@@ -222,7 +224,7 @@ export function HomeScreen({
               Read full B2B Sourcing Guide →
             </button>
           </div>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {SOURCING_GUIDE_STEPS.map((item) => (
               <div key={item.step} className="rounded-2xl bg-white p-5 shadow-xs">
                 <span className="font-heading text-xs font-extrabold tracking-widest text-[#F1641E]">
@@ -237,29 +239,29 @@ export function HomeScreen({
       </section>
 
       {/* Custom Sourcing CTA Banner */}
-      <section className="mx-auto max-w-[1440px] px-5 pb-20 lg:px-10">
-        <div className="grid overflow-hidden rounded-[28px] bg-[#DCEFE5] md:grid-cols-[1.1fr_.9fr]">
-          <div className="p-8 md:p-14">
+      <section className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-5 sm:pb-20 lg:px-10">
+        <div className="grid overflow-hidden rounded-[22px] bg-[#DCEFE5] sm:rounded-[28px] md:grid-cols-[1.1fr_.9fr]">
+          <div className="p-6 sm:p-8 md:p-14">
             <p className="text-xs font-bold uppercase tracking-[.18em] text-[#267153]">
               AI-guided custom sourcing
             </p>
-            <h2 className="mt-4 font-heading text-3xl font-bold tracking-[-.04em] md:text-5xl">
+            <h2 className="mt-3 font-heading text-2xl font-bold tracking-[-.04em] sm:mt-4 sm:text-3xl md:text-5xl">
               Can&apos;t find the exact spec? Describe it to our AI.
             </h2>
-            <p className="mt-5 max-w-xl text-[#3f594d]">
+            <p className="mt-4 max-w-xl text-sm text-[#3f594d] sm:mt-5 sm:text-base">
               Tell our AI Sourcing Assistant what you&apos;re building in plain English. We translate your brief into structured dimensions, materials, and workshop matches for formal quoting.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button onClick={() => go("sourcing")}>
+            <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap">
+              <Button onClick={() => go("sourcing")} className="w-full sm:w-auto">
                 Start Custom Sourcing <Icon name="arrow" size={17} />
               </Button>
-              <Button secondary onClick={() => go("sourcing-guide")}>
+              <Button secondary onClick={() => go("sourcing-guide")} className="w-full sm:w-auto">
                 How quoting works
               </Button>
             </div>
           </div>
           <div
-            className="min-h-72 bg-cover bg-center"
+            className="min-h-52 bg-cover bg-center sm:min-h-72"
             style={{ backgroundImage: "url('/assets/artisans/textile-workshop.jpg')" }}
             role="img"
             aria-label="Indian artisan block-printing workshop"
@@ -298,6 +300,10 @@ export function MarketplaceScreen({
   const [maxMoq, setMaxMoq] = useState<number | null>(null);
   const [selectedOrigin, setSelectedOrigin] = useState("All regions");
   const [openFilter, setOpenFilter] = useState<string | null>("Customization");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const activeFilterCount =
+    (customOnly ? 1 : 0) + (maxMoq !== null ? 1 : 0) + (selectedOrigin !== "All regions" ? 1 : 0);
 
   const origins = useMemo(() => {
     const regions = new Set<string>();
@@ -340,46 +346,128 @@ export function MarketplaceScreen({
     });
 
   return (
-    <main className="mx-auto max-w-[1440px] px-5 py-10 lg:px-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#707070]">Home / Explore the Craft</p>
-        <span className="rounded-full bg-[#FFF1E8] px-3 py-1 text-xs font-semibold text-[#C94C0D]">
+    <main className="mx-auto max-w-[1440px] px-4 py-7 sm:px-5 sm:py-10 lg:px-10">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <p className="text-xs text-[#707070] sm:text-sm">Home / Explore the Craft</p>
+        <span className="rounded-full bg-[#FFF1E8] px-3 py-1 text-[11px] font-semibold text-[#C94C0D] sm:text-xs">
           Indicative catalog estimates · Formal quotes confirmed per project
         </span>
       </div>
 
       <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="font-heading text-4xl font-bold tracking-[-.04em] md:text-5xl">
+          <h1 className="font-heading text-3xl font-bold tracking-[-.04em] sm:text-4xl md:text-5xl">
             Explore the Craft
           </h1>
-          <p className="mt-3 max-w-2xl text-[#707070]">
+          <p className="mt-2.5 max-w-2xl text-sm text-[#707070] sm:mt-3 sm:text-base">
             Showing {filtered.length} handcrafted pieces across {Math.max(artisansCount, 1)} Indian workshops. Click any piece to inspect dimensions, materials, customization options, and indicative B2B pricing.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center md:w-auto">
           <input
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search products, materials..."
             aria-label="Filter catalog by keyword"
-            className="rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#F1641E]"
+            className="min-w-0 w-full rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#F1641E] sm:w-56"
           />
-          <select
-            value={sortBy}
-            aria-label="Sort products"
-            onChange={(e) =>
-              setSortBy(e.target.value as "featured" | "price_asc" | "price_desc" | "moq_asc")
-            }
-            className="rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-semibold"
-          >
-            <option value="featured">Featured first</option>
-            <option value="price_asc">Estimate: low to high</option>
-            <option value="price_desc">Estimate: high to low</option>
-            <option value="moq_asc">Lowest MOQ first</option>
-          </select>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              aria-expanded={mobileFiltersOpen}
+              className="flex shrink-0 items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm font-semibold hover:border-[#F1641E] lg:hidden"
+            >
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#F1641E] px-1.5 text-[11px] font-bold text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+            <select
+              value={sortBy}
+              aria-label="Sort products"
+              onChange={(e) =>
+                setSortBy(e.target.value as "featured" | "price_asc" | "price_desc" | "moq_asc")
+              }
+              className="min-w-0 flex-1 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm font-semibold sm:flex-initial sm:px-5 sm:py-3"
+            >
+              <option value="featured">Featured first</option>
+              <option value="price_asc">Estimate: low to high</option>
+              <option value="price_desc">Estimate: high to low</option>
+              <option value="moq_asc">Lowest MOQ first</option>
+            </select>
+          </div>
         </div>
       </div>
+
+      {mobileFiltersOpen && (
+        <div className="mt-4 rounded-2xl border border-black/10 bg-white p-4 shadow-sm lg:hidden">
+          <div className="flex items-center justify-between border-b border-black/8 pb-3">
+            <p className="font-heading text-base font-bold">Refine catalog</p>
+            <button
+              type="button"
+              onClick={() => {
+                onSelectCategory("All products");
+                onSearchChange("");
+                setCustomOnly(false);
+                setMaxMoq(null);
+                setSelectedOrigin("All regions");
+              }}
+              className="text-xs font-bold text-[#F1641E]"
+            >
+              Clear all
+            </button>
+          </div>
+          <div className="mt-3 space-y-4">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#333]">
+              <input
+                type="checkbox"
+                checked={customOnly}
+                onChange={(e) => setCustomOnly(e.target.checked)}
+              />
+              Customizable specifications only
+            </label>
+            <div>
+              <p className="text-xs font-bold text-[#707070]">Minimum order</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {[5, 10, 20].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMaxMoq(maxMoq === m ? null : m)}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      maxMoq === m ? "bg-[#222] text-white" : "bg-[#F7F1E8]"
+                    }`}
+                  >
+                    ≤ {m} pcs
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[#707070]">Craft region</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {origins.map((region) => (
+                  <button
+                    key={region}
+                    type="button"
+                    onClick={() => setSelectedOrigin(region)}
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${
+                      selectedOrigin === region
+                        ? "bg-[#FFF1E8] font-bold text-[#C94C0D]"
+                        : "bg-[#F7F1E8] text-[#5c5852]"
+                    }`}
+                  >
+                    {region}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="my-7 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Craft categories">
         {CRAFT_CATEGORIES.map((cat) => (
@@ -627,17 +715,17 @@ export function ProductDetailScreen({
   }
 
   return (
-    <main className="mx-auto max-w-[1440px] px-5 py-10 lg:px-10">
-      <p className="mb-6 text-sm text-[#707070]">
+    <main className="mx-auto max-w-[1440px] px-4 py-7 sm:px-5 sm:py-10 lg:px-10">
+      <p className="mb-5 flex flex-wrap items-center gap-1 text-xs text-[#707070] sm:mb-6 sm:text-sm">
         <button onClick={() => go("marketplace")} className="hover:underline">
           Explore the Craft
         </button>{" "}
-        / {product.category} / {product.name}
+        / <span>{product.category}</span> / <span className="font-medium text-[#222]">{product.name}</span>
       </p>
 
-      <div className="grid gap-10 lg:grid-cols-[1.12fr_.88fr]">
-        <div>
-          <div className="aspect-[4/3] overflow-hidden rounded-[26px] bg-[#F7F1E8]">
+      <div className="grid gap-7 lg:grid-cols-[1.12fr_.88fr] lg:gap-10">
+        <div className="min-w-0">
+          <div className="aspect-[4/3] overflow-hidden rounded-[22px] bg-[#F7F1E8] sm:rounded-[26px]">
             <img
               src={mainImage}
               alt={product.images?.[0]?.altText || product.name}
@@ -692,18 +780,18 @@ export function ProductDetailScreen({
             · {workshopLocation}
           </p>
 
-          <div className="my-6 rounded-2xl border border-black/8 bg-[#FFF9F1] p-5">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="my-5 rounded-2xl border border-black/8 bg-[#FFF9F1] p-4 sm:my-6 sm:p-5">
+            <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#707070]">
                   Indicative B2B estimate
                 </p>
-                <p className="mt-1 font-heading text-3xl font-bold text-[#222]">
+                <p className="mt-1 font-heading text-2xl font-bold text-[#222] sm:text-3xl">
                   {priceLabel}{" "}
                   <span className="text-sm font-normal text-[#707070]">/ piece</span>
                 </p>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right">
                 <p className="text-xs text-[#707070]">Minimum Order (MOQ)</p>
                 <p className="font-heading text-lg font-bold">{product.minOrderQuantity} pieces</p>
               </div>
@@ -715,16 +803,16 @@ export function ProductDetailScreen({
 
           <p className="leading-relaxed text-[#4f4b47]">{product.description}</p>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 text-sm">
+          <div className="mt-6 grid grid-cols-1 gap-3 text-sm min-[420px]:grid-cols-2">
             {[
               ["Materials", product.materials.join(", ") || "Artisan choice"],
               ["Dimensions", product.dimensions || "Custom dimensions available"],
               ["Indicative lead time", `~${leadDays} days`],
               ["Origin region", workshopLocation],
             ].map(([label, val]) => (
-              <div key={label} className="rounded-xl bg-[#F7F1E8] p-4">
+              <div key={label} className="min-w-0 rounded-xl bg-[#F7F1E8] p-3.5 sm:p-4">
                 <p className="text-xs text-[#707070]">{label}</p>
-                <p className="mt-1 font-semibold text-[#222]">{val}</p>
+                <p className="mt-1 break-words font-semibold text-[#222]">{val}</p>
               </div>
             ))}
           </div>
@@ -839,15 +927,15 @@ export function StoriesScreen({
   }
 
   return (
-    <main className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10">
+    <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-5 sm:py-12 lg:px-10">
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
           Objects with Story
         </p>
-        <h1 className="mt-3 font-heading text-4xl font-bold tracking-[-.04em] md:text-5xl">
+        <h1 className="mt-2.5 font-heading text-3xl font-bold tracking-[-.04em] sm:mt-3 sm:text-4xl md:text-5xl">
           Craft traditions behind the objects
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-[#5c5852] md:text-lg">
+        <p className="mt-3 text-sm leading-relaxed text-[#5c5852] sm:mt-4 sm:text-base md:text-lg">
           Explore the materials, regional techniques, and workshop making processes behind Artisan Atlas&apos;s featured pieces.
         </p>
       </div>
@@ -915,7 +1003,7 @@ export function StoriesScreen({
                   <span>{story.indicativePriceRange}</span>
                   <span>~{story.leadTimeDays}d lead</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                   <Button
                     secondary
                     onClick={() => setActiveStory(story)}
@@ -954,11 +1042,11 @@ export function StoriesScreen({
       {/* Story Detail Reader Modal */}
       {activeStory && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-3 backdrop-blur-sm sm:p-4"
           onClick={() => setActiveStory(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[28px] bg-[#FFFDF9] p-6 shadow-2xl md:p-9"
+            className="max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-[22px] bg-[#FFFDF9] p-5 shadow-2xl sm:rounded-[28px] sm:p-6 md:p-9"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -969,7 +1057,7 @@ export function StoriesScreen({
                 <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
                   {activeStory.category} · {activeStory.originRegion}
                 </p>
-                <h2 id="story-modal-title" className="mt-1 font-heading text-3xl font-bold">
+                <h2 id="story-modal-title" className="mt-1 font-heading text-2xl font-bold sm:text-3xl">
                   {activeStory.title}
                 </h2>
               </div>
@@ -1138,7 +1226,7 @@ export function ArtisansScreen({
     return (
       <main>
         <section className="bg-[#F7F1E8]">
-          <div className="mx-auto max-w-[1440px] px-5 pt-8 lg:px-10">
+          <div className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-5 sm:pt-8 lg:px-10">
             <button
               onClick={() => go("artisans")}
               className="text-sm font-bold text-[#5c5852] hover:text-[#F1641E]"
@@ -1146,7 +1234,7 @@ export function ArtisansScreen({
               ← Back to Artisan Partners Directory
             </button>
           </div>
-          <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-10 lg:grid-cols-[1fr_1.15fr] lg:px-10">
+          <div className="mx-auto grid max-w-[1440px] gap-7 px-4 py-8 sm:px-5 sm:py-10 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:px-10">
             <div className="self-center">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
@@ -1159,16 +1247,16 @@ export function ArtisansScreen({
                   </span>
                 )}
               </div>
-              <h1 className="mt-4 font-heading text-4xl font-bold tracking-[-.04em] md:text-5xl">
+              <h1 className="mt-3 font-heading text-3xl font-bold tracking-[-.04em] sm:mt-4 sm:text-4xl md:text-5xl">
                 {activeArtisan.businessName}
               </h1>
-              <p className="mt-3 text-base font-medium text-[#5c5852] md:text-lg">
+              <p className="mt-2.5 text-sm font-medium text-[#5c5852] sm:mt-3 sm:text-base md:text-lg">
                 {activeArtisan.location} · Indicative lead time ~{activeArtisan.leadTimeDays} days
               </p>
-              <p className="mt-5 max-w-xl leading-relaxed text-[#4f4b47]">
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#4f4b47] sm:mt-5 sm:text-base">
                 {activeArtisan.shortStory || activeArtisan.description}
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap">
                 <Button
                   onClick={() =>
                     onSendSourcingRequest({
@@ -1179,6 +1267,7 @@ export function ArtisansScreen({
                       sourceLabel: activeArtisan.businessName,
                     })
                   }
+                  className="w-full sm:w-auto"
                 >
                   Send a Sourcing Request <Icon name="arrow" size={16} />
                 </Button>
@@ -1187,25 +1276,26 @@ export function ArtisansScreen({
                   onClick={() =>
                     onExploreWorkshopProducts(activeArtisan.craftSpecialties[0] || "All products")
                   }
+                  className="w-full sm:w-auto"
                 >
                   Explore Products
                 </Button>
               </div>
             </div>
-            <div className="overflow-hidden rounded-[24px] bg-white shadow-sm">
+            <div className="overflow-hidden rounded-[20px] bg-white shadow-sm sm:rounded-[24px]">
               <img
                 src={activeArtisan.imageUrl || "/assets/artisans/woodwork-workshop.png"}
                 alt={activeArtisan.businessName}
                 onError={(e) => {
                   e.currentTarget.src = "/assets/artisans/woodwork-workshop.png";
                 }}
-                className="h-[400px] w-full object-cover"
+                className="h-60 w-full object-cover sm:h-80 lg:h-[400px]"
               />
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10">
+        <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-5 sm:py-14 lg:px-10">
           <div className="grid gap-10 lg:grid-cols-[.75fr_1.25fr]">
             <div className="space-y-6">
               <div>
@@ -1362,20 +1452,20 @@ export function ArtisansScreen({
   });
 
   return (
-    <main className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10">
+    <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-5 sm:py-12 lg:px-10">
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
           Meet Our Artisan Partners
         </p>
-        <h1 className="mt-3 font-heading text-4xl font-bold tracking-[-.04em] md:text-5xl">
+        <h1 className="mt-2.5 font-heading text-3xl font-bold tracking-[-.04em] sm:mt-3 sm:text-4xl md:text-5xl">
           Regional Indian craft workshops
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-[#5c5852] md:text-lg">
+        <p className="mt-3 text-sm leading-relaxed text-[#5c5852] sm:mt-4 sm:text-base md:text-lg">
           Explore regional specializations across woodcarving, handloom textiles, brass lighting, ceramics, and hand-knotted carpets.
         </p>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-[#F1641E]/20 bg-[#FFF7F2] px-5 py-3.5 text-xs leading-relaxed text-[#7c3712]">
+      <div className="mt-6 rounded-2xl border border-[#F1641E]/20 bg-[#FFF7F2] px-4 py-3.5 text-xs leading-relaxed text-[#7c3712] sm:px-5">
         <strong>Sample Directory Notice:</strong> Sample workshop profiles below demonstrate regional craft capabilities, customization scopes, and indicative lead times. They are illustrative marketplace entries rather than verified real-world supplier audits.
       </div>
 
@@ -1386,13 +1476,13 @@ export function ArtisansScreen({
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search workshop, craft, material, or product..."
           aria-label="Search artisan directory"
-          className="rounded-xl border border-black/10 px-4 py-2.5 text-sm outline-none focus:border-[#F1641E]"
+          className="min-w-0 w-full rounded-xl border border-black/10 px-4 py-2.5 text-sm outline-none focus:border-[#F1641E]"
         />
         <select
           value={regionFilter}
           onChange={(e) => setRegionFilter(e.target.value)}
           aria-label="Filter by region"
-          className="rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm font-medium"
+          className="min-w-0 w-full rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm font-medium"
         >
           {regionOptions.map((r) => (
             <option key={r} value={r}>
@@ -1520,7 +1610,7 @@ export function ArtisansScreen({
                   </p>
                 )}
 
-                <div className="mt-auto grid grid-cols-2 gap-2 pt-5">
+                <div className="mt-auto grid grid-cols-1 gap-2 pt-5 min-[380px]:grid-cols-2">
                   <Button
                     secondary
                     onClick={() => {
@@ -1557,15 +1647,15 @@ export function ArtisansScreen({
 
 export function SourcingGuideScreen({ go }: { go: (s: Screen) => void }) {
   return (
-    <main className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10">
+    <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-5 sm:py-12 lg:px-10">
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
           Buyer Resources & Trade Workflow
         </p>
-        <h1 className="mt-3 font-heading text-4xl font-bold tracking-[-.04em] md:text-5xl">
+        <h1 className="mt-2.5 font-heading text-3xl font-bold tracking-[-.04em] sm:mt-3 sm:text-4xl md:text-5xl">
           How B2B Custom Sourcing Works
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-[#5c5852] md:text-lg">
+        <p className="mt-3 text-sm leading-relaxed text-[#5c5852] sm:mt-4 sm:text-base md:text-lg">
           Artisan Atlas pairs AI-assisted specification intake with formal human quoting, Stripe-secured milestone payments, and export logistics tracking.
         </p>
       </div>

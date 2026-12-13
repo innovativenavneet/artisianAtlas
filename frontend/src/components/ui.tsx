@@ -219,21 +219,21 @@ export function SectionTitle({
   onAction?: () => void;
 }) {
   return (
-    <div className="mb-7 flex items-end justify-between gap-5">
-      <div>
+    <div className="mb-6 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
+      <div className="min-w-0">
         {eyebrow && (
-          <p className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
+          <p className="mb-1.5 text-xs font-bold uppercase tracking-[.18em] text-[#F1641E] sm:mb-2">
             {eyebrow}
           </p>
         )}
-        <h2 className="font-heading text-3xl font-bold tracking-[-.04em] md:text-4xl">
+        <h2 className="font-heading text-2xl font-bold tracking-[-.04em] sm:text-3xl md:text-4xl">
           {title}
         </h2>
       </div>
       {action && (
         <button
           onClick={onAction}
-          className="hidden items-center gap-2 text-sm font-bold hover:text-[#F1641E] sm:flex"
+          className="inline-flex w-fit items-center gap-2 text-sm font-bold text-[#F1641E] hover:underline sm:text-[#222] sm:hover:text-[#F1641E]"
         >
           {action}
           <Icon name="arrow" size={17} />
@@ -305,18 +305,18 @@ export function ProductCard({
         </div>
       </div>
       <div className="px-1 pt-3 pb-1">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-heading text-[15px] font-bold leading-snug text-[#222] group-hover:text-[#F1641E]">
+        <div className="flex items-start justify-between gap-2.5">
+          <h3 className="min-w-0 font-heading text-[15px] font-bold leading-snug text-[#222] group-hover:text-[#F1641E]">
             {product.name}
           </h3>
-          <strong className="whitespace-nowrap text-sm text-[#222]">{priceLabel}</strong>
+          <strong className="shrink-0 whitespace-nowrap text-sm text-[#222]">{priceLabel}</strong>
         </div>
-        <p className="mt-1 text-xs text-[#707070]">
+        <p className="mt-1 truncate text-xs text-[#707070]">
           {product.artisan?.businessName ?? "Artisan Workshop"} ·{" "}
           {product.artisan?.location ?? product.origin ?? "India"}
         </p>
-        <div className="mt-2 flex items-center justify-between text-[11px] font-semibold text-[#5c5852]">
-          <span>Est. B2B price · MOQ {product.minOrderQuantity}</span>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] font-semibold text-[#5c5852]">
+          <span>Est. B2B · MOQ {product.minOrderQuantity}</span>
           <span>~{product.leadTimeDays ?? product.artisan?.leadTimeDays ?? 30}d lead</span>
         </div>
       </div>
@@ -368,11 +368,11 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/7 bg-[#FFFDF9]/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-[74px] max-w-[1440px] items-center gap-4 px-4 lg:gap-6 lg:px-10">
+      <div className="mx-auto flex h-[66px] max-w-[1440px] items-center gap-2.5 px-3.5 sm:h-[74px] sm:gap-4 sm:px-5 lg:gap-6 lg:px-10">
         <button
           onClick={() => go("home")}
           aria-label="Artisan Atlas Home"
-          className="shrink-0"
+          className="min-w-0 shrink-0"
         >
           <ArtisanAtlasLogo size="md" />
         </button>
@@ -423,12 +423,12 @@ export function Header({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             aria-label="Search products, crafts, and Indian regions"
-            className="w-full bg-transparent text-sm outline-none"
+            className="min-w-0 w-full bg-transparent text-sm outline-none"
             placeholder="Search crafts, regions..."
           />
         </form>
 
-        <div className="ml-auto flex items-center gap-2 md:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 md:ml-0">
           {briefCount > 0 && (
             <button
               onClick={() => go("sourcing")}
@@ -445,7 +445,7 @@ export function Header({
               <button
                 onClick={onOpenNotifications}
                 aria-label="Notifications"
-                className="relative grid h-9 w-9 place-items-center rounded-full border border-black/10 bg-white hover:border-[#F1641E]"
+                className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-black/10 bg-white hover:border-[#F1641E]"
               >
                 <Icon name="bell" size={17} />
                 {unreadCount > 0 && (
@@ -473,7 +473,7 @@ export function Header({
           ) : (
             <button
               onClick={onOpenAuth}
-              className="rounded-full border border-black/10 bg-white px-3.5 py-2 text-xs font-bold hover:border-[#F1641E]"
+              className="whitespace-nowrap rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-bold hover:border-[#F1641E] sm:px-3.5 sm:py-2"
             >
               Sign in
             </button>
@@ -482,12 +482,39 @@ export function Header({
           <button
             onClick={openMenu}
             aria-label="Open navigation menu"
-            className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-2 text-xs font-semibold hover:border-[#F1641E]"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold hover:border-[#F1641E] sm:gap-2 sm:px-3.5 sm:py-2"
           >
             <Icon name="menu" size={17} />
             <span className="hidden sm:inline">Menu</span>
           </button>
         </div>
+      </div>
+      <div className="border-t border-black/5 px-3.5 py-2 md:hidden">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSearchSubmit();
+          }}
+          className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-1.5"
+        >
+          <Icon name="search" size={15} />
+          <input
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            aria-label="Search products, crafts, and Indian regions"
+            className="min-w-0 w-full bg-transparent text-sm outline-none"
+            placeholder="Search crafts, regions, workshops..."
+          />
+          {briefCount > 0 && (
+            <button
+              type="button"
+              onClick={() => go("sourcing")}
+              className="shrink-0 rounded-full bg-[#FFF1E8] px-2.5 py-1 text-[11px] font-bold text-[#C94C0D] sm:hidden"
+            >
+              Brief ({briefCount})
+            </button>
+          )}
+        </form>
       </div>
     </header>
   );
@@ -564,7 +591,7 @@ export function ScreenMenu({
 export function Footer({ go }: { go: (s: Screen) => void }) {
   return (
     <footer className="border-t border-black/8 bg-[#FFFDF9]">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-[1.5fr_repeat(3,1fr)] lg:px-10">
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 sm:gap-10 sm:px-5 sm:py-14 md:grid-cols-[1.5fr_repeat(3,1fr)] lg:px-10">
         <div>
           <ArtisanAtlasLogo size="md" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#707070]">
@@ -687,9 +714,9 @@ export function AuthModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-4 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-3 backdrop-blur-sm sm:p-4" onClick={onClose}>
       <div
-        className="w-full max-w-md rounded-[24px] bg-[#FFFDF9] p-7 shadow-2xl"
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[24px] bg-[#FFFDF9] p-5 shadow-2xl sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">

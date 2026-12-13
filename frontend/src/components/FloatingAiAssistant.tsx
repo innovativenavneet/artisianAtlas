@@ -166,7 +166,7 @@ export function FloatingAiAssistant({
             setMinimized(false);
           }}
           aria-label="Open Artisan Atlas AI Assistant"
-          className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full bg-[#222] px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(34,34,34,0.28)] transition hover:-translate-y-0.5 hover:bg-[#F1641E]"
+          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-[#222] px-3.5 py-2.5 text-xs font-semibold text-white shadow-[0_12px_32px_rgba(34,34,34,0.28)] transition hover:-translate-y-0.5 hover:bg-[#F1641E] sm:bottom-5 sm:right-5 sm:gap-2.5 sm:px-4 sm:py-3 sm:text-sm"
         >
           <span className="grid h-6 w-6 place-items-center rounded-full bg-[#F1641E] text-white">
             <Icon name="spark" size={14} />
@@ -180,7 +180,7 @@ export function FloatingAiAssistant({
         <section
           role="dialog"
           aria-label="Artisan Atlas AI Sourcing Assistant"
-          className="fixed inset-x-3 bottom-3 z-50 flex max-h-[82vh] flex-col overflow-hidden rounded-[24px] border border-black/10 bg-[#FFFDF9] shadow-[0_24px_70px_rgba(25,20,15,0.22)] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[410px]"
+          className="fixed inset-x-3 bottom-3 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-[24px] border border-black/10 bg-[#FFFDF9] shadow-[0_24px_70px_rgba(25,20,15,0.22)] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:max-h-[82dvh] sm:w-[410px]"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-black/8 bg-[#FFF9F1] px-4 py-3.5">
@@ -309,7 +309,7 @@ export function FloatingAiAssistant({
                 onChange={(e) => setInput(e.target.value)}
                 aria-label="Ask AI Assistant"
                 placeholder="Ask about crafts, MOQs, or custom sourcing..."
-                className="flex-1 bg-transparent text-xs outline-none"
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none sm:text-xs"
               />
               <button
                 type="submit"
@@ -320,7 +320,7 @@ export function FloatingAiAssistant({
                 <Icon name="send" size={16} />
               </button>
             </form>
-            <div className="mt-2 flex items-center justify-between px-1 text-[11px] text-[#707070]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#707070]">
               <span>Estimates only · Not binding quotes</span>
               <button
                 type="button"

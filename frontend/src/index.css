@@ -11,12 +11,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     background: #fffdf9;
     color: #222;
     font-family: "Inter", sans-serif;
+    overflow-x: clip;
   }
 
   button,

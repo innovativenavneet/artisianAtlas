@@ -386,15 +386,15 @@ export function SourcingScreen({
       : phase;
 
   return (
-    <main className="min-h-[calc(100vh-74px)] bg-[#F7F1E8] px-5 py-10 lg:px-10">
+    <main className="min-h-[calc(100vh-74px)] bg-[#F7F1E8] px-4 py-7 sm:px-5 sm:py-10 lg:px-10">
       <div className="mx-auto max-w-5xl">
         {/* Progress Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
               Guided AI Custom Sourcing
             </p>
-            <h1 className="mt-1.5 font-heading text-3xl font-bold tracking-[-.04em] md:text-4xl">
+            <h1 className="mt-1.5 font-heading text-2xl font-bold tracking-[-.04em] sm:text-3xl md:text-4xl">
               {effectivePhase === "intake"
                 ? "Describe what you want to source"
                 : effectivePhase === "auth_gate"
@@ -402,7 +402,7 @@ export function SourcingScreen({
                   : "Review & customize your AI-structured brief"}
             </h1>
           </div>
-          <div className="flex items-center gap-2 text-xs font-bold">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold sm:gap-2">
             {[
               ["1. Describe", effectivePhase === "intake"],
               ["2. Account", effectivePhase === "auth_gate"],
@@ -447,13 +447,13 @@ export function SourcingScreen({
 
         {/* PHASE 1: Natural-Language AI Prompt Intake */}
         {effectivePhase === "intake" && (
-          <section className="rounded-[26px] bg-white p-6 shadow-[0_18px_55px_rgba(40,30,20,.07)] md:p-10">
-            <div className="flex items-start gap-4">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#F1641E] text-white">
+          <section className="rounded-[22px] bg-white p-5 shadow-[0_18px_55px_rgba(40,30,20,.07)] sm:rounded-[26px] sm:p-6 md:p-10">
+            <div className="flex items-start gap-3 sm:gap-4">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F1641E] text-white sm:h-11 sm:w-11">
                 <Icon name="spark" size={20} />
               </span>
-              <div>
-                <h2 className="font-heading text-2xl font-bold">
+              <div className="min-w-0">
+                <h2 className="font-heading text-xl font-bold sm:text-2xl">
                   Tell our AI Sourcing Assistant what you&apos;re building
                 </h2>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5c5852]">
@@ -487,7 +487,7 @@ export function SourcingScreen({
                     ? `Signed in as ${user.name} (${user.role}) — AI will structure your brief immediately.`
                     : "Next step: quick sign-in or account creation so we can save and structure your brief."}
                 </p>
-                <Button type="submit">
+                <Button type="submit" className="w-full sm:w-auto">
                   Continue with AI Assistant <Icon name="arrow" size={16} />
                 </Button>
               </div>
@@ -518,12 +518,12 @@ export function SourcingScreen({
 
         {/* PHASE 2: Auth Gate preserving the first prompt */}
         {effectivePhase === "auth_gate" && (
-          <section className="rounded-[26px] bg-white p-7 shadow-[0_18px_55px_rgba(40,30,20,.07)] md:p-10">
+          <section className="rounded-[22px] bg-white p-5 shadow-[0_18px_55px_rgba(40,30,20,.07)] sm:rounded-[26px] sm:p-7 md:p-10">
             <div className="mx-auto max-w-2xl text-center">
               <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#FFF1E8] text-[#F1641E]">
                 <Icon name="user" size={26} />
               </span>
-              <h2 className="mt-5 font-heading text-3xl font-bold">
+              <h2 className="mt-5 font-heading text-2xl font-bold sm:text-3xl">
                 Sign in or create an account to continue
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#5c5852]">
@@ -559,8 +559,8 @@ export function SourcingScreen({
         {effectivePhase === "structured" && (
           <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr]">
             {/* Left column: AI Guided Conversation & Recommendations */}
-            <section className="flex flex-col rounded-[26px] bg-white p-6 shadow-[0_15px_50px_rgba(40,30,20,.06)]">
-              <div className="flex items-center justify-between border-b border-black/8 pb-4">
+            <section className="flex min-w-0 flex-col rounded-[22px] bg-white p-5 shadow-[0_15px_50px_rgba(40,30,20,.06)] sm:rounded-[26px] sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/8 pb-4">
                 <div className="flex items-center gap-2.5">
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-[#F1641E] text-white">
                     <Icon name="spark" size={17} />
@@ -583,7 +583,7 @@ export function SourcingScreen({
                 </button>
               </div>
 
-              <div className="my-5 flex-1 space-y-4 overflow-y-auto max-h-[540px] pr-1">
+              <div className="my-5 max-h-[380px] flex-1 space-y-4 overflow-y-auto pr-1 sm:max-h-[540px]">
                 {messages.map((m, idx) =>
                   m.role === "user" ? (
                     <div
@@ -628,15 +628,15 @@ export function SourcingScreen({
                 <label htmlFor="ai-followup" className="block text-xs font-bold text-[#707070]">
                   Add details or answer AI follow-up
                 </label>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                   <input
                     id="ai-followup"
                     value={followUpInput}
                     onChange={(e) => setFollowUpInput(e.target.value)}
                     placeholder="e.g., 60×45×60 cm, matte walnut oil, deliver to UK in 8 weeks..."
-                    className="flex-1 rounded-full border border-black/15 px-4 py-2.5 text-sm outline-none focus:border-[#F1641E]"
+                    className="min-w-0 flex-1 rounded-full border border-black/15 px-4 py-2.5 text-sm outline-none focus:border-[#F1641E]"
                   />
-                  <Button type="submit" disabled={aiBusy} className="px-4 py-2.5">
+                  <Button type="submit" disabled={aiBusy} className="w-full px-4 py-2.5 sm:w-auto">
                     Update
                   </Button>
                 </div>
@@ -646,7 +646,7 @@ export function SourcingScreen({
             {/* Right column: Structured Editable Sourcing Brief */}
             <form
               onSubmit={handleSubmitBrief}
-              className="rounded-[26px] bg-white p-6 shadow-[0_15px_50px_rgba(40,30,20,.06)] md:p-8"
+              className="min-w-0 rounded-[22px] bg-white p-5 shadow-[0_15px_50px_rgba(40,30,20,.06)] sm:rounded-[26px] sm:p-6 md:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/8 pb-4">
                 <div>

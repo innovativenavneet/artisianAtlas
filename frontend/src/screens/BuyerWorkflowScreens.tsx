@@ -68,26 +68,33 @@ export function DashboardShell({
           </p>
         </div>
       </aside>
-      <section className="min-w-0 flex-1 p-5 md:p-9">
+      <section className="min-w-0 flex-1 p-4 sm:p-5 md:p-9">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm text-[#707070]">
-                {new Date().toLocaleDateString("en-GB", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                })}
-              </p>
-              <h1 className="font-heading text-3xl font-bold tracking-[-.04em]">{title}</h1>
+          <div className="mb-5 space-y-4 sm:mb-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs text-[#707070] sm:text-sm">
+                  {new Date().toLocaleDateString("en-GB", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                  })}
+                </p>
+                <h1 className="truncate font-heading text-2xl font-bold tracking-[-.04em] sm:text-3xl">
+                  {title}
+                </h1>
+              </div>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F3D5C0] text-sm font-bold sm:h-11 sm:w-11 sm:text-base">
+                {initials}
+              </span>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="flex gap-1.5 overflow-x-auto lg:hidden">
+            {navItems.length > 1 && (
+              <div className="flex w-full min-w-0 gap-1.5 overflow-x-auto pb-1 lg:hidden">
                 {navItems.map((item) => (
                   <button
                     key={item}
                     onClick={() => onSelectTab(item)}
-                    className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${
+                    className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold ${
                       activeTab === item ? "bg-[#222] text-white" : "bg-white text-[#555]"
                     }`}
                   >
@@ -95,10 +102,7 @@ export function DashboardShell({
                   </button>
                 ))}
               </div>
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#F3D5C0] font-bold">
-                {initials}
-              </span>
-            </div>
+            )}
           </div>
           {children}
         </div>
@@ -120,8 +124,8 @@ function RoleGate({
 }) {
   if (!user) {
     return (
-      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-5 py-12">
-        <div className="max-w-md rounded-[24px] bg-white p-8 text-center shadow-sm">
+      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-4 py-10 sm:px-5 sm:py-12">
+        <div className="w-full max-w-md rounded-[24px] bg-white p-6 text-center shadow-sm sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
             Sign in required
           </p>
@@ -140,8 +144,8 @@ function RoleGate({
   }
   if (user.role !== expectedRole && !(expectedRole === "BUYER" && user.role === "ADMIN")) {
     return (
-      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-5 py-12">
-        <div className="max-w-md rounded-[24px] bg-white p-8 text-center shadow-sm">
+      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-4 py-10 sm:px-5 sm:py-12">
+        <div className="w-full max-w-md rounded-[24px] bg-white p-6 text-center shadow-sm sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
             Signed in as {user.role}
           </p>
@@ -312,8 +316,8 @@ export function BuyerDashboardScreen({
             </div>
 
             <div className="mt-6 grid gap-6 xl:grid-cols-[1.35fr_.65fr]">
-              <div className="rounded-2xl border border-black/7 bg-white p-5">
-                <div className="flex items-center justify-between">
+              <div className="min-w-0 rounded-2xl border border-black/7 bg-white p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-heading text-xl font-bold">Orders & Quotes</h2>
                   <button
                     onClick={() => go("sourcing")}
@@ -342,14 +346,22 @@ export function BuyerDashboardScreen({
                                 : "tracking",
                           )
                         }
-                        className="grid w-full grid-cols-[1fr_auto] items-center gap-3 rounded-xl border border-black/7 p-4 text-left hover:border-[#F1641E] sm:grid-cols-[.8fr_1.1fr_.8fr_auto]"
+                        className="flex w-full flex-col gap-2 rounded-xl border border-black/7 p-4 text-left hover:border-[#F1641E] sm:grid sm:grid-cols-[.8fr_1.1fr_.8fr_auto] sm:items-center sm:gap-3"
                       >
-                        <span className="text-xs font-bold text-[#707070]">{o.orderNumber}</span>
-                        <strong className="text-sm">{o.items[0]?.description ?? "Custom order"}</strong>
-                        <span className="hidden sm:block">
-                          <StatusPill status={o.status} />
-                        </span>
-                        <strong className="text-sm">{formatMoney(o.totalMinor, o.currency)}</strong>
+                        <div className="flex items-center justify-between gap-2 sm:contents">
+                          <span className="text-xs font-bold text-[#707070]">{o.orderNumber}</span>
+                          <span className="sm:order-3">
+                            <StatusPill status={o.status} />
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 sm:contents">
+                          <strong className="min-w-0 truncate text-sm sm:order-2">
+                            {o.items[0]?.description ?? "Custom order"}
+                          </strong>
+                          <strong className="shrink-0 text-sm sm:order-4">
+                            {formatMoney(o.totalMinor, o.currency)}
+                          </strong>
+                        </div>
                       </button>
                     ))}
 
@@ -359,18 +371,24 @@ export function BuyerDashboardScreen({
                         <button
                           key={q._id}
                           onClick={() => onSelectQuote(q)}
-                          className="grid w-full grid-cols-[1fr_auto] items-center gap-3 rounded-xl border border-[#F1641E]/30 bg-[#FFF7F2] p-4 text-left sm:grid-cols-[.8fr_1.1fr_.8fr_auto]"
+                          className="flex w-full flex-col gap-2 rounded-xl border border-[#F1641E]/30 bg-[#FFF7F2] p-4 text-left sm:grid sm:grid-cols-[.8fr_1.1fr_.8fr_auto] sm:items-center sm:gap-3"
                         >
-                          <span className="text-xs font-bold text-[#C94C0D]">
-                            QUOTE #{q._id.slice(-5).toUpperCase()}
-                          </span>
-                          <strong className="text-sm">
-                            {q.lineItems[0]?.description ?? "Custom Quote"}
-                          </strong>
-                          <span className="hidden sm:block">
-                            <StatusPill status={q.status} />
-                          </span>
-                          <strong className="text-sm">{formatMoney(q.totalMinor, q.currency)}</strong>
+                          <div className="flex items-center justify-between gap-2 sm:contents">
+                            <span className="text-xs font-bold text-[#C94C0D]">
+                              QUOTE #{q._id.slice(-5).toUpperCase()}
+                            </span>
+                            <span className="sm:order-3">
+                              <StatusPill status={q.status} />
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 sm:contents">
+                            <strong className="min-w-0 truncate text-sm sm:order-2">
+                              {q.lineItems[0]?.description ?? "Custom Quote"}
+                            </strong>
+                            <strong className="shrink-0 text-sm sm:order-4">
+                              {formatMoney(q.totalMinor, q.currency)}
+                            </strong>
+                          </div>
                         </button>
                       ))}
                   </div>
@@ -405,8 +423,8 @@ export function BuyerDashboardScreen({
         )}
 
         {tab === "Requests" && (
-          <div className="rounded-2xl border border-black/7 bg-white p-6">
-            <div className="mb-5 flex items-center justify-between">
+          <div className="rounded-2xl border border-black/7 bg-white p-4 sm:p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-heading text-xl font-bold">Sourcing requests</h2>
               <Button onClick={() => go("sourcing")}>+ New brief</Button>
             </div>
@@ -529,7 +547,7 @@ export function BuyerDashboardScreen({
         )}
 
         {tab === "Invoices" && (
-          <div className="rounded-2xl border border-black/7 bg-white p-6">
+          <div className="rounded-2xl border border-black/7 bg-white p-4 sm:p-6">
             <h2 className="mb-5 font-heading text-xl font-bold">Stripe invoices</h2>
             {invoices.length === 0 ? (
               <p className="text-sm text-[#707070]">No milestone or final invoices issued yet.</p>
@@ -540,8 +558,8 @@ export function BuyerDashboardScreen({
                     key={inv._id}
                     className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-black/8 p-4"
                   >
-                    <div>
-                      <p className="font-bold">
+                    <div className="min-w-0">
+                      <p className="break-all font-bold">
                         {inv.invoiceType} Invoice · {inv.stripeInvoiceId}
                       </p>
                       <p className="mt-1 text-xs text-[#707070]">
@@ -592,7 +610,7 @@ export function BuyerDashboardScreen({
                   )}
                 </div>
                 {credits && (
-                  <div className="rounded-2xl bg-[#DCEFE5] px-5 py-3 text-right">
+                  <div className="w-full rounded-2xl bg-[#DCEFE5] px-5 py-3 sm:w-auto sm:text-right">
                     <p className="text-xs font-bold text-[#267153]">Metered billing credits</p>
                     <p className="font-heading text-2xl font-bold text-[#267153]">
                       {formatMoney(credits.activeBalanceMinor)}
@@ -777,12 +795,12 @@ export function QuoteScreen({
         </button>
 
         <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
-          <div className="rounded-2xl bg-white p-6">
+          <div className="min-w-0 rounded-2xl bg-white p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/8 pb-6">
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm text-[#707070]">Assigned workshop</p>
                 <h2 className="font-heading text-xl font-bold">{artisanName}</h2>
-                <p className="text-sm text-[#707070]">
+                <p className="break-all text-sm text-[#707070]">
                   Valid until {formatDate(quote.expiresAt)}
                   {quote.stripeQuoteId ? ` · Stripe Quote ${quote.stripeQuoteId}` : ""}
                 </p>
@@ -791,7 +809,22 @@ export function QuoteScreen({
             </div>
 
             <h3 className="mt-7 font-heading text-lg font-bold">Itemized pricing</h3>
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4 space-y-3 sm:hidden">
+              {quote.lineItems.map((li, i) => (
+                <div key={li._id ?? i} className="rounded-xl border border-black/8 p-3.5 text-sm">
+                  <p className="font-semibold text-[#222]">{li.description}</p>
+                  <div className="mt-2 flex items-center justify-between text-xs text-[#707070]">
+                    <span>
+                      {li.quantity} × {formatMoney(li.unitAmountMinor, li.currency)}
+                    </span>
+                    <strong className="text-sm text-[#222]">
+                      {formatMoney(li.lineTotalMinor, li.currency)}
+                    </strong>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[540px] text-left text-sm">
                 <thead className="bg-[#F7F1E8] text-xs uppercase tracking-wider text-[#707070]">
                   <tr>
@@ -922,24 +955,24 @@ export function DepositScreen({
 
   return (
     <RoleGate user={user} expectedRole="BUYER" onOpenAuth={onOpenAuth}>
-      <main className="min-h-[calc(100vh-72px)] bg-[#F7F1E8] px-5 py-12">
+      <main className="min-h-[calc(100vh-72px)] bg-[#F7F1E8] px-4 py-7 sm:px-5 sm:py-12">
         <div className="mx-auto max-w-5xl">
-          <button onClick={() => go("buyer")} className="mb-6 text-sm font-bold">
+          <button onClick={() => go("buyer")} className="mb-5 text-sm font-bold sm:mb-6">
             ← Back to dashboard
           </button>
-          <div className="grid overflow-hidden rounded-[24px] bg-white shadow-[0_20px_60px_rgba(40,30,20,.08)] lg:grid-cols-[1fr_380px]">
-            <div className="p-7 md:p-10">
+          <div className="grid overflow-hidden rounded-[22px] bg-white shadow-[0_20px_60px_rgba(40,30,20,.08)] sm:rounded-[24px] lg:grid-cols-[1fr_380px]">
+            <div className="min-w-0 p-5 sm:p-7 md:p-10">
               <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
                 Secure Stripe deposit
               </p>
-              <h1 className="mt-2 font-heading text-3xl font-bold">Confirm your order</h1>
+              <h1 className="mt-2 font-heading text-2xl font-bold sm:text-3xl">Confirm your order</h1>
               <p className="mt-2 text-sm text-[#707070]">
                 Order {order.orderNumber} · {order.items[0]?.description}
               </p>
 
-              <div className="mt-8 space-y-4">
-                <div className="rounded-xl border-2 border-[#F1641E] bg-[#FFF7F2] p-5">
-                  <div className="flex items-center gap-3">
+              <div className="mt-6 space-y-4 sm:mt-8">
+                <div className="rounded-xl border-2 border-[#F1641E] bg-[#FFF7F2] p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <Icon name="card" />
                     <strong>Hosted Stripe Checkout</strong>
                     <span className="ml-auto text-xs font-bold text-[#C94C0D]">
@@ -1027,12 +1060,12 @@ export function ConfirmationScreen({
   go: (s: Screen) => void;
 }) {
   return (
-    <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-5 py-12">
-      <div className="w-full max-w-2xl rounded-[26px] bg-white p-8 text-center shadow-[0_20px_60px_rgba(40,30,20,.08)] md:p-12">
-        <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#DCEFE5] text-[#267153]">
+    <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-4 py-8 sm:px-5 sm:py-12">
+      <div className="w-full max-w-2xl rounded-[22px] bg-white p-6 text-center shadow-[0_20px_60px_rgba(40,30,20,.08)] sm:rounded-[26px] sm:p-8 md:p-12">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#DCEFE5] text-[#267153] sm:h-20 sm:w-20">
           <Icon name="check" size={38} />
         </span>
-        <p className="mt-7 text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
+        <p className="mt-6 text-xs font-bold uppercase tracking-[.18em] text-[#F1641E] sm:mt-7">
           {billingSuccess
             ? "Membership active"
             : order
@@ -1041,7 +1074,7 @@ export function ConfirmationScreen({
                 ? "Demo brief saved locally"
                 : "Sourcing brief submitted"}
         </p>
-        <h1 className="mt-3 font-heading text-4xl font-bold tracking-[-.04em]">
+        <h1 className="mt-3 font-heading text-2xl font-bold tracking-[-.04em] sm:text-4xl">
           {billingSuccess
             ? "Your sourcing membership is live"
             : order
@@ -1061,7 +1094,7 @@ export function ConfirmationScreen({
         </p>
 
         {order && (
-          <div className="my-8 grid grid-cols-3 rounded-2xl bg-[#F7F1E8] p-5 text-sm">
+          <div className="my-7 grid grid-cols-1 gap-4 rounded-2xl bg-[#F7F1E8] p-5 text-sm sm:my-8 sm:grid-cols-3">
             <div>
               <p className="text-xs text-[#707070]">Order</p>
               <strong>{order.orderNumber}</strong>
@@ -1166,20 +1199,47 @@ export function TrackingScreen({
         onSelectTab={() => go("buyer")}
         user={user}
       >
-        <div className="rounded-2xl bg-white p-6">
+        <div className="min-w-0 rounded-2xl bg-white p-4 sm:p-6">
           <div className="flex flex-wrap justify-between gap-4">
             <div>
               <p className="text-sm text-[#707070]">
                 {detail.items[0]?.description} · {detail.items[0]?.quantity ?? 1} pieces
               </p>
-              <h2 className="mt-1 font-heading text-2xl font-bold">
+              <h2 className="mt-1 font-heading text-xl font-bold sm:text-2xl">
                 {detail.status.replace(/_/g, " ")}
               </h2>
             </div>
             <StatusPill status={detail.status} />
           </div>
 
-          <div className="mt-10 overflow-x-auto pb-4">
+          <div className="mt-6 space-y-2.5 sm:hidden">
+            {STAGE_LABELS.map((label, i) => (
+              <div key={label} className="flex items-center gap-3 text-sm">
+                <span
+                  className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${
+                    i <= stageIdx
+                      ? "border-[#F1641E] bg-[#F1641E] text-white"
+                      : "border-black/15 bg-white"
+                  }`}
+                >
+                  {i <= stageIdx && <Icon name="check" size={13} />}
+                </span>
+                <span
+                  className={
+                    i === stageIdx
+                      ? "font-bold text-[#F1641E]"
+                      : i < stageIdx
+                        ? "font-semibold text-[#222]"
+                        : "text-[#707070]"
+                  }
+                >
+                  {label}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 hidden overflow-x-auto pb-4 sm:block">
             <div className="flex min-w-[780px]">
               {STAGE_LABELS.map((label, i) => (
                 <div key={label} className="relative flex-1 text-center">
@@ -1229,7 +1289,7 @@ export function TrackingScreen({
                       <p className="mt-2 text-sm text-[#5c5852]">{m.description}</p>
                     )}
                     {m.media.length > 0 && (
-                      <div className="mt-3 grid grid-cols-2 gap-3">
+                      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {m.media.map((media, idx) => (
                           <img
                             key={idx}
@@ -1245,7 +1305,7 @@ export function TrackingScreen({
               </div>
             )}
             {!latestMilestone && (
-              <div className="mt-5 grid grid-cols-2 gap-3 opacity-80">
+              <div className="mt-5 grid grid-cols-1 gap-3 opacity-80 sm:grid-cols-2">
                 <img src="/assets/artisan-hero.png" alt="Workshop" className="h-44 w-full rounded-xl object-cover" />
                 <img src="/assets/craft-collection.png" alt="Craft" className="h-44 w-full rounded-xl object-cover object-left" />
               </div>
@@ -1334,18 +1394,18 @@ export function InvoiceScreen({
 
   return (
     <RoleGate user={user} expectedRole="BUYER" onOpenAuth={onOpenAuth}>
-      <main className="min-h-[calc(100vh-72px)] bg-[#F7F1E8] px-5 py-12">
+      <main className="min-h-[calc(100vh-72px)] bg-[#F7F1E8] px-4 py-7 sm:px-5 sm:py-12">
         <div className="mx-auto max-w-5xl">
-          <button onClick={() => go("tracking")} className="mb-6 text-sm font-bold">
+          <button onClick={() => go("tracking")} className="mb-5 text-sm font-bold sm:mb-6">
             ← Back to production tracking
           </button>
 
-          <div className="grid overflow-hidden rounded-[24px] bg-white shadow-[0_20px_60px_rgba(40,30,20,.08)] lg:grid-cols-[1fr_360px]">
-            <div className="p-7 md:p-10">
+          <div className="grid overflow-hidden rounded-[22px] bg-white shadow-[0_20px_60px_rgba(40,30,20,.08)] sm:rounded-[24px] lg:grid-cols-[1fr_360px]">
+            <div className="min-w-0 p-5 sm:p-7 md:p-10">
               <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
                 Stripe Hosted Invoices
               </p>
-              <h1 className="mt-2 font-heading text-3xl font-bold">
+              <h1 className="mt-2 font-heading text-2xl font-bold sm:text-3xl">
                 Invoices & payments · {order.orderNumber}
               </h1>
 
@@ -1360,8 +1420,8 @@ export function InvoiceScreen({
                       key={inv._id}
                       className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-black/10 p-4"
                     >
-                      <div>
-                        <p className="font-bold">
+                      <div className="min-w-0">
+                        <p className="break-all font-bold">
                           {inv.invoiceType} Invoice ({inv.stripeInvoiceId})
                         </p>
                         <p className="mt-1 text-xs text-[#707070]">
@@ -1405,7 +1465,7 @@ export function InvoiceScreen({
                   payments.map((p) => (
                     <div
                       key={p._id}
-                      className="flex items-center justify-between rounded-xl bg-[#F7F1E8] px-4 py-3 text-sm"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F7F1E8] px-4 py-3 text-sm"
                     >
                       <span>
                         <strong>{p.type}</strong> · {formatDate(p.paidAt ?? p.createdAt)}
@@ -1513,13 +1573,13 @@ export function ShipmentScreen({
         user={user}
       >
         <div className="grid gap-6 lg:grid-cols-[1.2fr_.8fr]">
-          <div className="rounded-2xl bg-white p-6">
+          <div className="min-w-0 rounded-2xl bg-white p-5 sm:p-6">
             {shipment ? (
               <>
-                <div className="flex items-start justify-between">
-                  <div>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
                     <StatusPill status={shipment.status} />
-                    <h2 className="mt-4 font-heading text-2xl font-bold">
+                    <h2 className="mt-4 break-words font-heading text-xl font-bold sm:text-2xl">
                       {shipment.carrier} · {shipment.trackingNumber}
                     </h2>
                     <p className="mt-2 text-sm text-[#707070]">
@@ -1545,7 +1605,7 @@ export function ShipmentScreen({
                   />
                 </div>
 
-                <div className="flex justify-between text-sm">
+                <div className="flex flex-wrap justify-between gap-4 text-sm">
                   <div>
                     <strong>Dispatched</strong>
                     <p className="text-xs text-[#707070]">{formatDate(shipment.dispatchedAt)}</p>
@@ -1660,8 +1720,8 @@ export function ReviewScreen({
 
   return (
     <RoleGate user={user} expectedRole="BUYER" onOpenAuth={onOpenAuth}>
-      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-5 py-12">
-        <div className="w-full max-w-2xl rounded-[24px] bg-white p-7 md:p-10">
+      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[#F7F1E8] px-4 py-8 sm:px-5 sm:py-12">
+        <div className="w-full max-w-2xl rounded-[22px] bg-white p-5 sm:rounded-[24px] sm:p-7 md:p-10">
           {submitted ? (
             <div className="py-8 text-center">
               <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#DCEFE5] text-[#267153]">
