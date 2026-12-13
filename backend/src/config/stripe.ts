@@ -10,7 +10,7 @@ export function getStripeClient(): Stripe {
     stripeClient = new Stripe(env.STRIPE_SECRET_KEY, {
       apiVersion: PINNED_STRIPE_API_VERSION,
       appInfo: {
-        name: "GlobalCraft TradeDesk",
+        name: "Artisan Atlas",
         version: "1.0.0",
       },
     });

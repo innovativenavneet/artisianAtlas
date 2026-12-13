@@ -3,7 +3,7 @@ import { env } from "../config/env.ts";
 export const openApiSpec = {
   openapi: "3.1.0",
   info: {
-    title: "GlobalCraft TradeDesk API",
+    title: "Artisan Atlas API",
     version: "1.0.0",
     description:
       "Cross-border B2B sourcing, custom quotes, milestone production tracking, and Stripe Billing/Checkout/Invoicing API.",

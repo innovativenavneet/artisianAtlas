@@ -43,7 +43,7 @@ export function FloatingAiAssistant({
     if (currentScreen === "stories") {
       return "Hi! Exploring Objects with Story? Ask about any regional Indian craft technique or request a custom-sized version of a featured piece.";
     }
-    return "Hi! I'm the GlobalCraft TradeDesk AI Assistant. Ask about Indian craft categories, MOQs, lead times, or describe what you want to source.";
+    return "Hi! I'm the Artisan Atlas AI Assistant. Ask about Indian craft categories, MOQs, lead times, or describe what you want to source.";
   })();
 
   const suggestedPrompts = (() => {
@@ -165,7 +165,7 @@ export function FloatingAiAssistant({
             setOpen(true);
             setMinimized(false);
           }}
-          aria-label="Open GlobalCraft AI Assistant"
+          aria-label="Open Artisan Atlas AI Assistant"
           className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full bg-[#222] px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(34,34,34,0.28)] transition hover:-translate-y-0.5 hover:bg-[#F1641E]"
         >
           <span className="grid h-6 w-6 place-items-center rounded-full bg-[#F1641E] text-white">
@@ -179,7 +179,7 @@ export function FloatingAiAssistant({
       {open && !minimized && (
         <section
           role="dialog"
-          aria-label="GlobalCraft AI Sourcing Assistant"
+          aria-label="Artisan Atlas AI Sourcing Assistant"
           className="fixed inset-x-3 bottom-3 z-50 flex max-h-[82vh] flex-col overflow-hidden rounded-[24px] border border-black/10 bg-[#FFFDF9] shadow-[0_24px_70px_rgba(25,20,15,0.22)] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[410px]"
         >
           {/* Header */}
@@ -189,7 +189,7 @@ export function FloatingAiAssistant({
                 <Icon name="spark" size={16} />
               </span>
               <div>
-                <p className="font-heading text-sm font-bold text-[#222]">GlobalCraft AI Assistant</p>
+                <p className="font-heading text-sm font-bold text-[#222]">Artisan Atlas AI Assistant</p>
                 <p className="text-[11px] text-[#707070]">
                   {currentScreen === "product" && selectedProduct
                     ? `Context: ${selectedProduct.name}`
@@ -285,7 +285,7 @@ export function FloatingAiAssistant({
 
             {loading && (
               <p className="text-xs font-semibold text-[#F1641E]">
-                GlobalCraft AI is checking catalog & craft details...
+                Artisan Atlas AI is checking catalog & craft details...
               </p>
             )}
           </div>

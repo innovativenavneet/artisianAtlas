@@ -27,7 +27,7 @@ import { grantCreditToCompany } from "../credits/credits.service.ts";
 import { ensureStripePriceForPlan } from "../subscriptions/subscriptions.service.ts";
 
 const createTestClockSchema = z.object({
-  name: z.string().min(2).max(120).default("GlobalCraft Demo Clock"),
+  name: z.string().min(2).max(120).default("Artisan Atlas Demo Clock"),
   frozenTimeUnix: z.coerce.number().int().positive().optional(),
   planCode: z.enum(Object.values(PlanCode) as [string, ...string[]]).default(PlanCode.STUDIO),
   customerEmail: z.email().default("testclock-demo@globalcraft.test"),

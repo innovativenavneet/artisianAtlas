@@ -91,7 +91,7 @@ export async function seedDatabase(): Promise<void> {
       $setOnInsert: {
         email: "admin@globalcraft.test",
         passwordHash,
-        name: "GlobalCraft Operations Admin",
+        name: "Artisan Atlas Operations Admin",
         role: UserRole.ADMIN,
         status: UserStatus.ACTIVE,
       },

@@ -23,7 +23,7 @@ export async function setupStripeCatalog(): Promise<void> {
     );
     if (!product) {
       product = await stripe.products.create({
-        name: `GlobalCraft ${plan.name}`,
+        name: `Artisan Atlas ${plan.name}`,
         description: `Monthly sourcing membership (${plan.sampleAllowance} samples, ${plan.revisionAllowance} revisions, ${plan.inspectionAllowance} inspections)`,
         metadata: { globalcraft_plan_code: plan.code },
       });
@@ -66,17 +66,17 @@ export async function setupStripeCatalog(): Promise<void> {
   // Ensure Billing Meters exist for usage-based overages
   const metersToEnsure = [
     {
-      displayName: "GlobalCraft Sample Request",
+      displayName: "Artisan Atlas Sample Request",
       eventName: env.STRIPE_METER_SAMPLE_EVENT,
       actionType: "sample_request",
     },
     {
-      displayName: "GlobalCraft Design Revision",
+      displayName: "Artisan Atlas Design Revision",
       eventName: env.STRIPE_METER_REVISION_EVENT,
       actionType: "design_revision",
     },
     {
-      displayName: "GlobalCraft Quality Inspection",
+      displayName: "Artisan Atlas Quality Inspection",
       eventName: env.STRIPE_METER_INSPECTION_EVENT,
       actionType: "quality_inspection",
     },

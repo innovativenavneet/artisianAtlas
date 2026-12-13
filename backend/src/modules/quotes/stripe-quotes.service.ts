@@ -17,7 +17,7 @@ async function ensureCustomQuoteProduct(): Promise<string> {
     return found.id;
   }
   const created = await stripe.products.create({
-    name: "GlobalCraft Custom Sourcing Proposal Item",
+    name: "Artisan Atlas Custom Sourcing Proposal Item",
     description: "Made-to-order artisan product or procurement fee",
     metadata: { globalcraft_role: "custom_quote_item" },
   });
@@ -88,7 +88,7 @@ export async function createAndFinalizeStripeQuote(params: {
       customer: params.stripeCustomerId,
       line_items: stripeLineItems,
       expires_at: expiresUnix,
-      description: `GlobalCraft Quote ${params.quoteId}`,
+      description: `Artisan Atlas Quote ${params.quoteId}`,
       footer: params.terms.slice(0, 500),
       metadata: {
         quoteId: params.quoteId,

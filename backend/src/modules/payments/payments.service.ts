@@ -96,7 +96,7 @@ export async function createDepositCheckoutSession(
               unit_amount: order.depositAmountMinor,
               product_data: {
                 name: `Deposit for Order ${order.orderNumber}`,
-                description: `${quote.depositPercent}% manufacturing deposit for GlobalCraft order ${order.orderNumber}`,
+                description: `${quote.depositPercent}% manufacturing deposit for Artisan Atlas order ${order.orderNumber}`,
               },
             },
           },

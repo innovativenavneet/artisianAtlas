@@ -48,7 +48,7 @@ export async function ensureStripePriceForPlan(planCode: PlanCode) {
   // Provision Stripe Product & Price on-the-fly in test/dev if not yet configured
   const stripe = getStripeClient();
   const product = await stripe.products.create({
-    name: `GlobalCraft ${plan.name}`,
+    name: `Artisan Atlas ${plan.name}`,
     metadata: { globalcraft_plan_code: plan.code },
   });
   const price = await stripe.prices.create({

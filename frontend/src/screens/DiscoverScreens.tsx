@@ -60,7 +60,7 @@ export function HomeScreen({
           <div className="absolute inset-0 bg-gradient-to-r from-[#FFF9EF] via-[#FFF9EF]/88 to-transparent" />
           <div className="relative z-10 flex min-h-[610px] max-w-[710px] flex-col justify-center px-7 py-16 md:px-16">
             <span className="mb-5 w-fit rounded-full border border-[#F1641E]/25 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[.18em] text-[#C94C0D] backdrop-blur">
-              GlobalCraft TradeDesk · Crafted in India
+              Artisan Atlas · Crafted in India
             </span>
             <h1 className="font-heading text-4xl font-extrabold leading-[1.02] tracking-[-.05em] md:text-6xl lg:text-7xl">
               Discover Exceptional Indian Craftsmanship
@@ -203,7 +203,7 @@ export function HomeScreen({
         </div>
       </section>
 
-      {/* How GlobalCraft TradeDesk Works */}
+      {/* How Artisan Atlas Works */}
       <section className="mx-auto max-w-[1440px] px-5 pb-14 lg:px-10">
         <div className="rounded-[28px] border border-black/7 bg-[#FFF9F1] p-7 md:p-11">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -848,7 +848,7 @@ export function StoriesScreen({
           Craft traditions behind the objects
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[#5c5852] md:text-lg">
-          Explore the materials, regional techniques, and workshop making processes behind GlobalCraft TradeDesk&apos;s featured pieces.
+          Explore the materials, regional techniques, and workshop making processes behind Artisan Atlas&apos;s featured pieces.
         </p>
       </div>
 
@@ -1566,7 +1566,7 @@ export function SourcingGuideScreen({ go }: { go: (s: Screen) => void }) {
           How B2B Custom Sourcing Works
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[#5c5852] md:text-lg">
-          GlobalCraft TradeDesk pairs AI-assisted specification intake with formal human quoting, Stripe-secured milestone payments, and export logistics tracking.
+          Artisan Atlas pairs AI-assisted specification intake with formal human quoting, Stripe-secured milestone payments, and export logistics tracking.
         </p>
       </div>
 

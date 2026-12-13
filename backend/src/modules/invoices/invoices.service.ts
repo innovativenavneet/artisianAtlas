@@ -106,7 +106,7 @@ export async function createOrderInvoice(
 
   const description =
     input.description ??
-    `GlobalCraft ${input.invoiceType} invoice for Order ${order.orderNumber}`;
+    `Artisan Atlas ${input.invoiceType} invoice for Order ${order.orderNumber}`;
 
   const draftInvoice = await stripe.invoices.create(
     {

@@ -1,4 +1,4 @@
-export function GlobalCraftLogo({
+export function ArtisanAtlasLogo({
   size = "md",
   showSubtext = true,
   compact = false,
@@ -50,11 +50,11 @@ export function GlobalCraftLogo({
       {!compact && (
         <span className="flex flex-col leading-none">
           <span className={`font-heading font-extrabold tracking-[-.04em] text-[#222] ${titleClass}`}>
-            Global<span className="text-[#F1641E]">Craft</span>
+            Artisan <span className="text-[#F1641E]">Atlas</span>
           </span>
           {showSubtext && (
             <span className="mt-0.5 text-[10px] font-bold uppercase tracking-[.2em] text-[#707070]">
-              TradeDesk
+              Crafted in India
             </span>
           )}
         </span>

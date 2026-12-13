@@ -27,7 +27,7 @@ export async function createNotification(input: CreateNotificationInput): Promis
     if (user?.email) {
       await emailAdapter.send({
         to: user.email,
-        subject: `[GlobalCraft TradeDesk] ${input.title}`,
+        subject: `[Artisan Atlas] ${input.title}`,
         text: input.body,
       });
     }

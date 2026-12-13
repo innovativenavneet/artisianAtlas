@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { api, ApiError } from "../api/client.ts";
-import { GlobalCraftLogo } from "./BrandLogo.tsx";
+import { ArtisanAtlasLogo } from "./BrandLogo.tsx";
 import type { AuthUser, NotificationItem, Product, Screen } from "../types.ts";
 
 export const SCREENS: { id: Screen; label: string; group: string; protectedRoute?: boolean }[] = [
@@ -371,10 +371,10 @@ export function Header({
       <div className="mx-auto flex h-[74px] max-w-[1440px] items-center gap-4 px-4 lg:gap-6 lg:px-10">
         <button
           onClick={() => go("home")}
-          aria-label="GlobalCraft TradeDesk Home"
+          aria-label="Artisan Atlas Home"
           className="shrink-0"
         >
-          <GlobalCraftLogo size="md" />
+          <ArtisanAtlasLogo size="md" />
         </button>
 
         <nav className="hidden items-center gap-5 text-sm font-medium xl:gap-6 lg:flex" aria-label="Main navigation">
@@ -513,7 +513,7 @@ export function ScreenMenu({
         aria-label="Navigation Drawer"
       >
         <div className="mb-7 flex items-center justify-between">
-          <GlobalCraftLogo size="sm" />
+          <ArtisanAtlasLogo size="sm" />
           <button
             onClick={close}
             aria-label="Close navigation menu"
@@ -566,9 +566,9 @@ export function Footer({ go }: { go: (s: Screen) => void }) {
     <footer className="border-t border-black/8 bg-[#FFFDF9]">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-[1.5fr_repeat(3,1fr)] lg:px-10">
         <div>
-          <GlobalCraftLogo size="md" />
+          <ArtisanAtlasLogo size="md" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#707070]">
-            GlobalCraft TradeDesk connects international hospitality, design, and retail buyers with Indian craft workshops for bespoke B2B sourcing, milestone visibility, and export delivery.
+            Artisan Atlas connects international hospitality, design, and retail buyers with Indian craft workshops for bespoke B2B sourcing, milestone visibility, and export delivery.
           </p>
           <p className="mt-3 text-xs text-[#707070]">
             Illustrative catalog prices are indicative B2B estimates until confirmed by a formal quote.
@@ -612,7 +612,7 @@ export function Footer({ go }: { go: (s: Screen) => void }) {
         </div>
       </div>
       <div className="border-t border-black/8 px-5 py-5 text-center text-xs text-[#707070]">
-        © {new Date().getFullYear()} GlobalCraft TradeDesk · Indian Craftsmanship, Sourced Globally
+        © {new Date().getFullYear()} Artisan Atlas · Indian Craftsmanship, Sourced Globally
       </div>
     </footer>
   );
@@ -695,7 +695,7 @@ export function AuthModal({
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[.18em] text-[#F1641E]">
-              GlobalCraft TradeDesk
+              Artisan Atlas
             </p>
             <h2 className="mt-1 font-heading text-2xl font-bold">
               {mode === "login" ? "Sign in to continue" : "Create your account"}
@@ -841,7 +841,7 @@ export function AuthModal({
         </form>
 
         <p className="mt-4 text-center text-xs text-[#707070]">
-          {mode === "login" ? "New to GlobalCraft TradeDesk?" : "Already have an account?"}{" "}
+          {mode === "login" ? "New to Artisan Atlas?" : "Already have an account?"}{" "}
           <button
             type="button"
             onClick={() => {

@@ -736,7 +736,7 @@ export const SOURCING_GUIDE_STEPS = [
     step: "02",
     title: "Workshop matching & itemized quote",
     detail:
-      "GlobalCraft TradeDesk pairs your brief with a suitable craft workshop, confirms custom dimensions & MOQs, and issues a formal commercial quote.",
+      "Artisan Atlas pairs your brief with a suitable craft workshop, confirms custom dimensions & MOQs, and issues a formal commercial quote.",
   },
   {
     step: "03",
